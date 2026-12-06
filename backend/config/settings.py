@@ -93,18 +93,33 @@ DATABASES = {
     )
 }
 
-_cache_url = env("CACHE_URL", default="")
-if _cache_url:
-    CACHES = {
+
+def cache_settings(cache_url: str) -> dict:
+    """Redis when CACHE_URL is set (Docker Compose), otherwise a table in PostgreSQL.
+
+    Production has no Redis. A per-process memory cache would give every gunicorn worker its own
+    throttle counters, so the fallback is shared through the database (`createcachetable` runs
+    at start-up). Its users are the API throttle and allauth's rate limits: a few small writes
+    per request.
+    """
+    if cache_url:
+        return {
+            "default": {
+                "BACKEND": "django_redis.cache.RedisCache",
+                "LOCATION": cache_url,
+                "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+                "KEY_PREFIX": "undercut",
+            }
+        }
+    return {
         "default": {
-            "BACKEND": "django_redis.cache.RedisCache",
-            "LOCATION": _cache_url,
-            "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
-            "KEY_PREFIX": "undercut",
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "django_cache",
         }
     }
-else:
-    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+
+CACHES = cache_settings(env("CACHE_URL", default=""))
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -180,8 +195,7 @@ def ACCOUNT_USER_DISPLAY(user):  # allauth setting name, hence upper case
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Undercut] "
-# Login attempts: 5 failures per 15 minutes per IP and per account (cache based; the local-memory
-# cache is enough on a single-host deployment).
+# Login attempts: 5 failures per 15 minutes per IP and per account (counted in the shared cache).
 ACCOUNT_RATE_LIMITS = {"login_failed": "5/15m/ip,5/15m/key"}
 # Password reset links are valid for one hour (the allauth token generator uses this setting).
 PASSWORD_RESET_TIMEOUT = 60 * 60

@@ -18,6 +18,8 @@ cd "$ROOT/backend"
 PY="$ROOT/backend/.venv/bin/python"
 
 "$PY" manage.py migrate --noinput
+# The cache table backs the throttle counters shared by all gunicorn workers (no Redis here).
+"$PY" manage.py createcachetable
 
 # exec: the supervisor's child becomes the gunicorn master, so it can be stopped by PID.
 exec "$PY" -m gunicorn config.wsgi:application \
