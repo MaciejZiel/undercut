@@ -48,8 +48,11 @@ queryguard_ignore = [
     # a driver missing from it and a DriverNumberMap row the first time a number is seen.
     "repeated-statement * function=_driver_refs stack=apps/ingestion/openf1/matching.py:resolve_drivers",
     "repeated-statement * file=apps/ingestion/openf1/matching.py function=resolve_drivers",
+    # Outbox worker: one event per short claim transaction and one transaction per handler, on
+    # purpose, so a crash loses at most the handler that was running. Bounded by the batch size.
+    "repeated-statement * file=apps/events/worker.py",
     # Post-race e-mail: each recipient is re-checked and marked in its own transaction on
-    # purpose (exactly-once per user and round); SMTP, not the database, is the cost here.
+    # purpose (one marker per user and round); SMTP, not the database, is the cost here.
     "repeated-statement * file=apps/notifications/handlers.py function=_send_one",
     "repeated-statement * function=get_race_email_recipient stack=apps/notifications/handlers.py:_send_one",
     # Demo reset: one driver pool per sample round, at most three rounds.

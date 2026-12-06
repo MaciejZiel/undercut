@@ -1,13 +1,18 @@
+import threading
 from datetime import timedelta
 
 import pytest
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 
-from apps.events import registry
+from apps.events import registry, worker
 from apps.events.models import OutboxEvent
 from apps.events.publisher import publish
 from apps.events.worker import MAX_ATTEMPTS, process_batch
+
+
+class WorkerCrash(BaseException):
+    """Stands in for the worker process dying (OOM kill, power cut): nothing catches it."""
 
 
 @pytest.fixture(autouse=True)
@@ -182,3 +187,129 @@ def test_two_lambdas_on_one_event_are_tracked_separately():
     process_batch()
 
     assert sorted(seen) == ["a", "b"]
+
+
+@pytest.mark.django_db
+def test_a_later_event_with_the_same_key_waits_across_batches():
+    delivered = []
+    failures = {"left": 1}
+
+    def handler(event):
+        if event.payload["n"] == 1 and failures["left"]:
+            failures["left"] -= 1
+            raise ValueError("first fails once")
+        delivered.append(event.payload["n"])
+
+    registry.subscribe("Step")(handler)
+    first = publish("Step", key="session:1", payload={"n": 1})
+    publish("Step", key="session:1", payload={"n": 2})
+
+    process_batch()  # 1 fails and backs off
+    process_batch()  # a new batch must still hold 2 back
+    assert delivered == []
+
+    OutboxEvent.objects.filter(pk=first.pk).update(available_at=timezone.now())
+    process_batch()
+    assert delivered == [1, 2]
+
+
+@pytest.mark.django_db
+def test_a_dead_event_does_not_block_later_events_with_its_key():
+    delivered = []
+    registry.subscribe("Step")(lambda e: delivered.append(e.payload["n"]))
+    dead = publish("Step", key="session:1", payload={"n": 1})
+    OutboxEvent.objects.filter(pk=dead.pk).update(status=OutboxEvent.Status.DEAD)
+    publish("Step", key="session:1", payload={"n": 2})
+
+    process_batch()
+
+    assert delivered == [2]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_second_worker_does_not_overtake_an_event_still_in_progress():
+    delivered = []
+    started, release = threading.Event(), threading.Event()
+
+    def handler(event):
+        if event.payload["n"] == 1:
+            started.set()
+            assert release.wait(timeout=10)
+        delivered.append(event.payload["n"])
+
+    registry.subscribe("Step")(handler)
+    with transaction.atomic():
+        publish("Step", key="session:1", payload={"n": 1})
+        publish("Step", key="session:1", payload={"n": 2})
+        publish("Step", key="session:2", payload={"n": 3})
+
+    def first_worker():
+        try:
+            process_batch(limit=1)
+        finally:
+            connection.close()
+
+    thread = threading.Thread(target=first_worker)
+    thread.start()
+    try:
+        assert started.wait(timeout=10)
+        process_batch()  # the second worker, while event 1 is still being handled
+        assert delivered == [3]
+    finally:
+        release.set()
+        thread.join(timeout=10)
+
+    process_batch()
+    assert delivered == [3, 1, 2]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_crash_keeps_handlers_that_already_committed():
+    calls = {"publisher": 0, "crashes": 0}
+
+    def publisher(_event):
+        calls["publisher"] += 1
+        publish("Pong")  # a database write that must commit with the delivered marker
+
+    def crashes_once(_event):
+        calls["crashes"] += 1
+        if calls["crashes"] == 1:
+            raise WorkerCrash
+
+    registry.subscribe("Ping")(publisher)
+    registry.subscribe("Ping")(crashes_once)
+    with transaction.atomic():
+        event = publish("Ping")
+
+    with pytest.raises(WorkerCrash):
+        process_batch()
+
+    event.refresh_from_db()
+    assert event.status == OutboxEvent.Status.PENDING
+    assert len(event.delivered) == 1
+    assert OutboxEvent.objects.filter(type="Pong").count() == 1
+
+    OutboxEvent.objects.filter(pk=event.pk).update(available_at=timezone.now())
+    process_batch()
+
+    event.refresh_from_db()
+    assert event.status == OutboxEvent.Status.DONE
+    assert calls == {"publisher": 1, "crashes": 2}
+    assert OutboxEvent.objects.filter(type="Pong").count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_crashed_event_waits_for_its_lease_to_run_out():
+    def crashes(_event):
+        raise WorkerCrash
+
+    registry.subscribe("Ping")(crashes)
+    with transaction.atomic():
+        event = publish("Ping")
+
+    with pytest.raises(WorkerCrash):
+        process_batch()
+
+    event.refresh_from_db()
+    assert event.available_at > timezone.now() + worker.LEASE - timedelta(seconds=30)
+    assert process_batch() == 0  # another worker leaves it alone until the lease runs out
