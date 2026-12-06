@@ -32,7 +32,7 @@ GitHub Actions).
 | circuit looked up by slug once per circuit | GeoJSON outline import | **fixed**: one `slug__in` query (13 statements to 1 when nothing needs drawing) |
 | lazy `session.round.season` twice per call | a test helper | **fixed**: one `EXISTS` |
 | per-entity upserts (`_sync`, `_ids`, `_create_with_slug`, ...) | Jolpica import | accepted: idempotent upserts, bounded by one round, the whole history imports in about 30 s |
-| per-recipient checks in the post-race e-mail | notifications | accepted: each recipient gets its own transaction on purpose, that is what makes the e-mail exactly-once on top of at-least-once delivery; SMTP dominates the cost |
+| per-recipient checks in the post-race e-mail | notifications | accepted: each recipient gets its own transaction on purpose, so a crash loses at most the marker of the mail being sent (one possible duplicate) instead of all of them; SMTP dominates the cost |
 | driver matching once per imported session | OpenF1 import | accepted: two queries per session |
 | a service called in a loop by the test itself | five tests (arrange steps, worker driven once per attempt) | not application code: `@pytest.mark.queryguard_ignore(kind="repeated-statement")` with the reason next to it |
 
@@ -52,7 +52,7 @@ CI run uploads `queryguard.json` (statements, database time and findings per tes
 
 - Query-count assertions on endpoints catch regressions you already thought about; a detector
   catches the ones you did not, which here were all in background jobs.
-- Not every finding is a bug. Two of the biggest groups were deliberate (exactly-once e-mail,
+- Not every finding is a bug. Two of the biggest groups were deliberate (per-recipient e-mail markers,
   idempotent import upserts). Writing the reason next to the ignore rule is the useful part.
 - The cheapest fixes were "hoist the read out of the loop": the same outcome, pool or row was read
   for every iteration although it depended only on the round.

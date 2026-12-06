@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import pytest
 from django.core.mail.backends import locmem
+from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import Favorite
@@ -221,7 +222,7 @@ def test_retired_favourite_is_reported_without_a_position(race, mailoutbox):
     assert "Lewis Hamilton (Ferrari): R, 0 pts" in mailoutbox[0].body
 
 
-# --- Exactly once -----------------------------------------------------------------------------
+# --- Deduplication ----------------------------------------------------------------------------
 
 
 def test_redelivery_does_not_mail_twice(race, mailoutbox):
@@ -338,3 +339,41 @@ def test_deleting_the_account_removes_the_marker(race, mailoutbox):
     assert SentEmail.objects.filter(user=user).exists()
     user.delete()
     assert SentEmail.objects.count() == 0
+
+
+class WorkerCrash(BaseException):
+    """Stands in for the worker process dying right after the SMTP server took a message."""
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_crash_after_sending_repeats_at_most_the_one_unconfirmed_mail(
+    race, mailoutbox, monkeypatch
+):
+    a = opted_in(email="a@example.com")
+    b = opted_in(email="b@example.com")
+    c = opted_in(email="c@example.com")
+    original = locmem.EmailBackend.send_messages
+    state = {"crashed": False}
+
+    def send_then_crash(self, messages):
+        sent = original(self, messages)
+        if not state["crashed"] and any(b.email in m.to for m in messages):
+            state["crashed"] = True
+            raise WorkerCrash
+        return sent
+
+    monkeypatch.setattr(locmem.EmailBackend, "send_messages", send_then_crash)
+    with transaction.atomic():
+        event = scored_event(race)
+
+    with pytest.raises(WorkerCrash):
+        process_batch()
+
+    assert list(SentEmail.objects.values_list("user_id", flat=True)) == [a.pk]
+
+    OutboxEvent.objects.filter(pk=event.pk).update(available_at=timezone.now())
+    assert process_batch() == 1
+
+    # b's mail left before the crash but its marker did not commit: the one duplicate.
+    assert emails_to(mailoutbox) == [a.email, b.email, b.email, c.email]
+    assert SentEmail.objects.count() == 3
