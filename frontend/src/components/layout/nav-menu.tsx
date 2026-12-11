@@ -62,7 +62,7 @@ export function NavMenu({ item, linkClass }: { item: NavItem; linkClass: (active
       <ul
         id={panelId}
         hidden={!open}
-        className="absolute left-0 top-full z-30 -mt-1 w-64 border border-fg bg-bg p-1.5"
+        className="absolute left-0 top-full z-30 -mt-1 w-64 rounded-lg bg-surface-2 shadow-[0_16px_40px_rgb(0_0_0/0.45)] p-1.5"
       >
         {item.children?.map((l) => (
           <li key={l.href}>

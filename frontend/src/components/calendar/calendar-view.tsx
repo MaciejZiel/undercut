@@ -51,7 +51,7 @@ export function CalendarView({ year, rounds }: { year: number; rounds: Entry[] }
         </div>
       </div>
       {done.length > 0 && (
-        <details className="group mb-8 border-y border-fg">
+        <details className="group mb-8 rounded-lg bg-surface px-4">
           <summary className="t-fast flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-bold hover:text-accent">
             <span>
               {doneCount} completed {doneCount === 1 ? "round" : "rounds"}

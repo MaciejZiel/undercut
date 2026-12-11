@@ -61,7 +61,7 @@ describe("PodiumCards", () => {
   it("shows a dash instead of an unknown fastest lap and hides the link without a round", () => {
     render(<PodiumCards year={2024} round={null} name="Test GP" podium={podium} fastestLap={null} />);
     expect(screen.queryByRole("link", { name: /Full results/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/Fastest lap:/)).toHaveTextContent("Fastest lap: —Not available");
+    expect(screen.getByText("Fastest lap").parentElement).toHaveTextContent(/Fastest lap\s*—\s*Not available/);
   });
 });
 

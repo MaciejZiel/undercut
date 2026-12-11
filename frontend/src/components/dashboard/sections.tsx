@@ -94,10 +94,10 @@ export async function ChampionshipSection() {
     return (
       <section aria-labelledby="championship-h">
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id="championship-h" className="heading text-[1.5rem] sm:text-[1.625rem]">
+          <h2 id="championship-h" className="heading text-[1.125rem] sm:text-[1.5rem]">
             Championship{drivers.season ? ` ${drivers.season}` : ""}
           </h2>
-          <Link href="/standings/drivers" className="eyebrow whitespace-nowrap hover:text-accent">
+          <Link href="/standings/drivers" className="label whitespace-nowrap pt-1 hover:text-fg">
             Full standings →
           </Link>
         </div>

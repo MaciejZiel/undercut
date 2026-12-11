@@ -60,17 +60,11 @@ export function EChart({
     };
   }, []);
 
-  // Re-render when the theme flips (explicit toggle or the system preference).
+  // Re-render when the theme toggle flips data-theme.
   useEffect(() => {
-    const bump = () => setThemeTick((n) => n + 1);
-    const mo = new MutationObserver(bump);
+    const mo = new MutationObserver(() => setThemeTick((n) => n + 1));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    const mq = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-    mq?.addEventListener("change", bump);
-    return () => {
-      mo.disconnect();
-      mq?.removeEventListener("change", bump);
-    };
+    return () => mo.disconnect();
   }, []);
 
   useEffect(() => {

@@ -19,7 +19,19 @@ function dayMonth(iso: string): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d).toUpperCase();
 }
 
-/** The next race weekend: the place set huge, the date, the clock and every session in the viewer's time zone. */
+/** The place name with its last word lit in the accent: "LAS" white, "VEGAS" amber. */
+function Headline({ text }: { text: string }) {
+  const words = text.trim().split(/\s+/);
+  const last = words.pop();
+  return (
+    <>
+      {words.length > 0 && <span className="block">{words.join(" ")}</span>}{" "}
+      <span className="block text-accent">{last}</span>
+    </>
+  );
+}
+
+/** The next race weekend: the place set huge over the circuit, the clock and every session in the viewer's time zone. */
 export function NextRaceCard({
   year,
   round,
@@ -44,111 +56,97 @@ export function NextRaceCard({
   const place = [circuit.locality, circuit.country].filter(Boolean).join(", ");
   // The headline is the place people say ("Austin"), the race name sits under it.
   const headline = circuit.locality ?? name.replace(/ Grand Prix.*$/, "");
+  const day = date ? dayMonth(date) : "";
   return (
-    <article aria-labelledby="next-race-h" className="grid grid-cols-1 border-b border-fg lg:grid-cols-[minmax(0,1fr)_23.5rem]">
-      <div className="relative flex flex-col overflow-hidden py-7 lg:pr-9">
-        <p className="eyebrow">
-          Next race, round {round}
-        </p>
+    <article aria-labelledby="next-race-h" className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+      <div className="relative flex flex-col pt-4 sm:min-h-[30rem] sm:pt-6 lg:min-h-[36rem] lg:pt-10">
         {circuitDetail?.outline && (
           <TrackOutline
             outline={circuitDetail.outline}
             name={circuit.name}
             lapMs={circuitDetail.lap_record_ms}
-            seed={circuit.slug}
-            className="absolute bottom-24 right-4 hidden max-h-[17rem] w-[22rem] sm:block lg:right-10"
+            trail
+            className="pointer-events-none absolute -right-2 top-0 hidden h-full max-h-[38rem] w-auto max-w-[55%] sm:block lg:right-0"
           />
         )}
-        <h2 id="next-race-h" className="display relative mt-5 text-[clamp(3.5rem,11vw,6.75rem)]">
-          <Link href={roundHref(year, round)} className="hover:text-accent">
-            {headline}
+        <h2 id="next-race-h" className="display relative text-[clamp(3.25rem,9vw,6rem)]">
+          <Link href={roundHref(year, round)} className="t-fast hover:opacity-80">
+            <Headline text={headline} />
           </Link>
-          .
         </h2>
-        <p className="mt-2 text-lg font-semibold">{name}</p>
-        <div className="mt-7 flex flex-wrap items-end gap-x-8 gap-y-4">
-          {date && (
-            <div>
-              <p className="eyebrow mb-1">Race day</p>
-              <p className="numeral text-[1.75rem]">{dayMonth(date)}</p>
-            </div>
-          )}
-          <p className="text-sm leading-relaxed">
-            <Link href={circuitHref(circuit.slug)} className="font-semibold underline-offset-4 hover:text-accent hover:underline">
-              {circuit.name}
-            </Link>
-            <br />
-            <span className="text-muted">{place}</span>
-          </p>
-        </div>
-        <Link
-          href={roundHref(year, round)}
-          className="t-fast mt-6 inline-flex min-h-11 w-fit items-center gap-3 border-2 border-fg px-5 text-sm font-bold hover:bg-fg hover:text-bg"
-        >
-          Weekend details
-          <span aria-hidden="true">→</span>
-        </Link>
-        <div className="mt-auto hidden pt-8 lg:block">
-          <CircuitFacts detail={circuitDetail} />
+        <p className="relative mt-6 text-lg font-semibold">
+          {name}, round {round}
+        </p>
+        <p className="relative mt-0.5 text-[0.9375rem] text-muted">
+          <Link href={circuitHref(circuit.slug)} className="underline-offset-4 hover:text-fg hover:underline">
+            {circuit.name}
+          </Link>
+          {place && `, ${place}`}
+          {day && ` · race ${day}`}
+        </p>
+        <CircuitFacts detail={circuitDetail} />
+        <div className="relative mt-8 flex flex-wrap items-center gap-2.5">
+          <Link
+            href={roundHref(year, round)}
+            className="t-fast inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-accent-fg hover:bg-accent-hover"
+          >
+            Weekend details <span aria-hidden="true">→</span>
+          </Link>
+          <AddToCalendar
+            year={year}
+            round={round}
+            label="Add to my calendar"
+            className="min-h-12 items-center rounded-full bg-surface-2 px-6 hover:bg-surface-3 hover:text-fg"
+          />
         </div>
       </div>
       <aside
         aria-labelledby="weekend-h"
-        className="rise border-t border-fg py-7 lg:border-l lg:border-t-0 lg:pl-7"
+        className="rise self-start rounded-[1.25rem] bg-surface p-5 sm:p-6 lg:mt-8"
         style={stagger(2)}
       >
-        <h3 id="weekend-h" className="eyebrow">
+        <h3 id="weekend-h" className="label">
           Lights out in
         </h3>
-        <div className="mt-3 min-h-[4.5rem]">
+        <div className="mt-3 min-h-[5.5rem]">
           {raceStartUtc ? <Countdown target={raceStartUtc} clock /> : <p className="text-sm text-muted">Start time to be confirmed</p>}
         </div>
-        <div className="mt-5">
+        <div className="mt-4">
           <WeekendSchedule sessions={sessions} />
-        </div>
-        <div className="mt-2">
-          <div className="border-b border-line py-2.5">
-            <AddToCalendar year={year} round={round} label="Add the weekend to my calendar" />
-          </div>
-          <Link href="/calendar" className="t-fast flex min-h-11 items-center justify-between gap-3 border-b border-line py-2.5 text-sm font-bold hover:text-accent">
-            Full calendar
-            <span aria-hidden="true">→</span>
-          </Link>
         </div>
         <Link
           href="/predict"
-          className="t-fast mt-5 flex items-center justify-between bg-fg px-4 py-3.5 text-sm font-bold text-bg hover:-translate-y-px hover:bg-accent hover:text-accent-fg"
+          className="t-fast mt-4 flex min-h-12 items-center justify-between rounded-xl bg-fg px-5 text-sm font-bold text-bg hover:bg-accent hover:text-accent-fg"
         >
           Predict the podium
           <span aria-hidden="true">→</span>
         </Link>
+        <Link href="/calendar" className="t-fast mt-3 flex items-center justify-between px-1 py-1.5 text-sm font-semibold text-muted hover:text-fg">
+          Full calendar
+          <span aria-hidden="true">→</span>
+        </Link>
       </aside>
-      <div className="border-t border-line pb-2 lg:hidden">
-        <CircuitFacts detail={circuitDetail} />
-      </div>
     </article>
   );
 }
 
+/** Lap length, lap record and how many Grands Prix the place has held, as small tiles. */
 function CircuitFacts({ detail }: { detail: CircuitDetail | null }) {
   if (!detail) return null;
   const record = formatLapTime(detail.lap_record_ms);
   const length = formatLength(detail.length_m);
   const items = [
-    record && { label: "Lap record", value: record, note: [detail.lap_record_driver, detail.lap_record_year].filter(Boolean).join(", ") },
     length && { label: "Lap length", value: length },
+    record && { label: ["Lap record", detail.lap_record_driver, detail.lap_record_year].filter(Boolean).join(", "), value: record },
     detail.gp_count > 0 && { label: "Grands Prix here", value: formatInteger(detail.gp_count) ?? "" },
-  ].filter((i): i is { label: string; value: string; note?: string } => Boolean(i));
+  ].filter((i): i is { label: string; value: string } => Boolean(i));
   if (items.length === 0) return null;
   return (
-    <dl aria-label={`${detail.name} facts`} className="mt-4 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-4 lg:mt-7">
+    <dl aria-label={`${detail.name} facts`} className="relative mt-7 flex flex-wrap gap-2">
       {items.map((i) => (
-        <div key={i.label} className="flex flex-col-reverse justify-end">
-          <dt className="eyebrow mt-1">
-            {i.label}
-            {i.note ? ` / ${i.note}` : ""}
-          </dt>
-          <dd className="numeral text-[1.375rem]">{i.value}</dd>
+        <div key={i.label} className="flex flex-col-reverse justify-end rounded-xl bg-surface-2/90 px-4 py-2.5 backdrop-blur-sm">
+          <dt className="text-[0.8125rem] text-muted">{i.label}</dt>
+          <dd className="numeral text-[1.25rem]">{i.value}</dd>
         </div>
       ))}
     </dl>

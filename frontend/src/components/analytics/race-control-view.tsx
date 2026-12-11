@@ -32,7 +32,7 @@ function MessageList({ data }: { data: RaceControl }) {
           <select
             value={category ?? ""}
             onChange={(e) => setCategory(e.target.value || null)}
-            className="rounded-md border border-line-strong bg-bg px-2 py-1"
+            className="rounded-md border border-transparent bg-surface px-2 py-1"
           >
             <option value="">All</option>
             {data.categories.map((c) => (

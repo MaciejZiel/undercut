@@ -198,7 +198,7 @@ export function QualifyingResultsTable({
               </Tr>
               {cutDigit && (
                 <tr aria-hidden="true">
-                  <td colSpan={single ? 4 : 6} className="border-b-[3px] border-fg p-0 pb-0.5 text-right text-sm font-bold text-muted">
+                  <td colSpan={single ? 4 : 6} className="border-b-[3px] border-line-strong p-0 pb-0.5 text-right text-sm font-bold text-muted">
                     {prefix}
                     {Number(cutDigit) + 1} cut
                   </td>

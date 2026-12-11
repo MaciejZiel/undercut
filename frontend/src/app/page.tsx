@@ -34,13 +34,13 @@ export default function DashboardPage() {
       <Suspense fallback={<HeroSkeleton />}>
         <NextRaceSection />
       </Suspense>
-      <div className="grid grid-cols-1 gap-x-12 gap-y-12 py-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="rise" style={stagger(1)}>
+      <div className="grid grid-cols-1 items-start gap-4 pt-6 lg:grid-cols-2 lg:gap-6">
+        <div className="rise rounded-[1.25rem] bg-surface p-5 sm:p-7" style={stagger(1)}>
           <Suspense fallback={<PanelSkeleton label="Loading the latest race" />}>
             <LastRaceSection />
           </Suspense>
         </div>
-        <div className="rise" style={stagger(2)}>
+        <div className="rise rounded-[1.25rem] bg-surface p-5 sm:p-7" style={stagger(2)}>
           <Suspense fallback={<PanelSkeleton label="Loading the standings" />}>
             <ChampionshipSection />
           </Suspense>

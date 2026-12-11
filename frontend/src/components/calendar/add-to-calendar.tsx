@@ -27,7 +27,7 @@ export function AddToCalendar({
   const host = siteUrl().replace(/^https?:\/\//, "");
   const webcal = `webcal://${host}${path}`;
   const google = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
-  const item = "t-fast block px-3 py-2 text-sm font-bold hover:bg-surface-2 hover:text-accent";
+  const item = "t-fast block rounded-md px-3 py-2 text-sm font-bold hover:bg-surface-3 hover:text-accent";
   return (
     <details className="group relative">
       <DetailsDismiss />
@@ -43,19 +43,19 @@ export function AddToCalendar({
         </span>
       </summary>
       <ul
-        className={`absolute z-20 mt-1 w-64 border border-fg bg-bg shadow-[4px_4px_0_var(--fg)] ${align === "right" ? "right-0" : "left-0"}`}
+        className={`absolute z-20 mt-1 w-64 rounded-lg bg-surface-2 p-1 shadow-[0_16px_40px_rgb(0_0_0/0.45)] ${align === "right" ? "right-0" : "left-0"}`}
       >
         <li>
           <a href={google} target="_blank" rel="noopener noreferrer" className={item}>
             Google Calendar
           </a>
         </li>
-        <li className="border-t border-line">
+        <li>
           <a href={webcal} className={item}>
             Apple Calendar, Outlook and others
           </a>
         </li>
-        <li className="border-t border-line">
+        <li>
           <a href={path} className={item}>
             Download the file (.ics)
           </a>

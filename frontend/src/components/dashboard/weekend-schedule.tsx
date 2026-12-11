@@ -32,7 +32,7 @@ function clock(date: Date, zone: string): { time: string; zone: string } {
   return { time: `${pick("hour")}:${pick("minute")}`, zone: pick("timeZoneName") };
 }
 
-/** The sessions of one weekend in the viewer's time zone, one line each; the race is set in red and bold. */
+/** The sessions of one weekend in the viewer's time zone, one line each; the race row is lit in the accent. */
 export function WeekendSchedule({ sessions }: { sessions: Session[] }) {
   const zone = useViewerZone();
   const now = useNow(30_000);
@@ -47,7 +47,7 @@ export function WeekendSchedule({ sessions }: { sessions: Session[] }) {
       <h4 id="schedule-h" className="sr-only">
         Sessions
       </h4>
-      <table className="w-full border-collapse text-left">
+      <table className="w-full border-separate border-spacing-y-0.5 text-left">
         <caption className="sr-only">Session times in your time zone ({zone})</caption>
         <tbody>
           {rows.map((s) => {
@@ -55,16 +55,17 @@ export function WeekendSchedule({ sessions }: { sessions: Session[] }) {
             const race = s.type === "RACE";
             const label = relativeLabel(s.startMs, s.endMs, now);
             const time = clock(date, zone);
+            const cell = race ? "bg-surface-3" : "bg-transparent";
             return (
-              <tr key={s.type} className="border-b border-line">
-                <th scope="row" className="eyebrow w-[4.25rem] py-2.5 pr-2 text-left align-baseline font-medium">
+              <tr key={s.type}>
+                <th scope="row" className={`label w-[4.5rem] rounded-l-lg ${cell} py-2.5 pl-3 pr-2 text-left align-baseline font-medium`}>
                   {part(date, zone, { weekday: "short" })} {part(date, zone, { day: "numeric" })}
                 </th>
-                <td className={`py-2.5 pr-2 align-baseline text-sm font-bold ${race ? "text-accent" : ""}`}>
+                <td className={`${cell} py-2.5 pr-2 align-baseline text-[0.9375rem] font-semibold ${race ? "text-accent" : ""}`}>
                   {sessionLabel(s.type)}
-                  {label === "on now" && <span className="ml-2 bg-flag px-1.5 py-0.5 text-sm font-bold uppercase tracking-wider text-on-flag">On now</span>}
+                  {label === "on now" && <span className="ml-2 rounded-full bg-flag px-2 py-0.5 text-xs font-bold text-on-flag">On now</span>}
                 </td>
-                <td className={`py-2.5 text-right align-baseline text-[0.9375rem] font-extrabold tabular-nums ${race ? "text-accent" : ""}`}>
+                <td className={`${cell} rounded-r-lg py-2.5 pr-3 text-right align-baseline text-[0.9375rem] font-bold tabular-nums ${race ? "text-accent" : ""}`}>
                   {time.time}
                   <span className="ml-1.5 text-sm font-normal text-muted">{time.zone}</span>
                 </td>

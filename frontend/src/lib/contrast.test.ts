@@ -22,9 +22,9 @@ function blockAfter(selector: string): string {
   return css.slice(open + 1, close);
 }
 
-const light = tokens(blockAfter("\n:root {"));
-const dark = tokens(blockAfter(':root[data-theme="dark"] {'));
-const darkMedia = tokens(blockAfter(':root:not([data-theme="light"]) {'));
+// Dark is the default palette on :root; light is the opt-in override.
+const dark = tokens(blockAfter("\n:root {"));
+const light = tokens(blockAfter(':root[data-theme="light"] {'));
 
 function channel(v: number): number {
   const c = v / 255;
@@ -47,8 +47,12 @@ const TEXT_PAIRS: [string, string][] = [
   ["fg-muted", "bg"],
   ["fg-muted", "surface"],
   ["fg-muted", "surface-2"],
+  ["fg", "surface-3"],
+  ["fg-muted", "surface-3"],
   ["accent", "bg"],
   ["accent", "surface"],
+  ["accent", "surface-3"], // the race row of the weekend schedule
+  ["bg", "fastest"], // "Fastest lap" badge
   ["accent", "accent-soft"],
   ["accent-fg", "accent"],
   ["danger", "bg"],
@@ -65,7 +69,6 @@ describe("colour tokens", () => {
   it("parses the palettes", () => {
     expect(Object.keys(light).length).toBeGreaterThan(10);
     expect(Object.keys(dark)).toEqual(Object.keys(light));
-    expect(darkMedia).toEqual(dark);
   });
 
   for (const [name, palette] of [["light", light], ["dark", dark]] as const) {

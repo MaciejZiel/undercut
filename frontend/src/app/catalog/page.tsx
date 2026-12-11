@@ -20,7 +20,7 @@ export default function CatalogPage() {
           </li>
         ))}
       </ul>
-      <div className="mt-8 max-w-3xl border-t border-fg">
+      <div className="mt-8 max-w-3xl">
         <Suspense fallback={null}>
           <ThisDaySection />
         </Suspense>

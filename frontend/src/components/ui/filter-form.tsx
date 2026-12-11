@@ -22,7 +22,7 @@ export type FilterField =
     };
 
 const control =
-  "t-fast h-11 w-full rounded-md border border-line-strong bg-bg px-3 text-sm placeholder:text-muted hover:border-accent";
+  "t-fast h-11 w-full rounded-md border border-transparent bg-surface px-3 text-sm placeholder:text-muted hover:border-accent";
 
 /**
  * Filters as a plain GET form: state lives in the URL, it works without

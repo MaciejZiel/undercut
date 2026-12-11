@@ -5,11 +5,11 @@ import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 export const primaryButton =
   "t-fast inline-flex items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-bold text-accent-fg hover:opacity-85 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
 export const secondaryButton =
-  "t-fast inline-flex items-center justify-center rounded-md border border-line-strong bg-bg px-4 py-2.5 text-sm font-bold text-accent hover:border-accent hover:bg-surface active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
+  "t-fast inline-flex items-center justify-center rounded-md border border-transparent bg-surface px-4 py-2.5 text-sm font-bold text-accent hover:border-accent hover:bg-surface active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
 export const dangerButton =
   "t-fast inline-flex items-center justify-center rounded-sm bg-danger px-4 py-2.5 text-sm font-bold text-bg hover:opacity-85 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
 export const inputClass =
-  "w-full rounded-md border border-line-strong bg-bg px-3 py-2.5 text-sm text-fg placeholder:text-muted focus-visible:border-accent disabled:opacity-60";
+  "w-full rounded-md border border-transparent bg-surface px-3 py-2.5 text-sm text-fg placeholder:text-muted focus-visible:border-accent disabled:opacity-60";
 
 export function Field({
   label,

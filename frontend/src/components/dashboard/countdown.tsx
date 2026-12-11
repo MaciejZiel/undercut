@@ -22,7 +22,7 @@ function Digits({ value }: { value: number }) {
 /**
  * Live countdown. The server render and the first client render show a static
  * label (no clock), so hydration never mismatches; the timer starts afterwards.
- * `clock` is the big face of the home page: 10 : 03 : 34 : 12 with the unit under each pair.
+ * `clock` is the big face of the home page: four tiles, the unit under each pair.
  */
 export function Countdown({ target, clock = false }: { target: string; clock?: boolean }) {
   const now = useNow(1000);
@@ -42,14 +42,11 @@ export function Countdown({ target, clock = false }: { target: string; clock?: b
   if (clock) {
     return (
       <div role="timer" aria-label={label}>
-        <dl aria-hidden="true" className="flex items-start gap-x-2">
-          {cells.map(([unit, value], i) => (
-            <div key={unit} className="flex shrink-0 items-start gap-x-2">
-              <div className="shrink-0">
-                <dd className="numeral whitespace-nowrap text-[2.5rem] sm:text-[2.75rem]"><Digits value={value} /></dd>
-                <dt className="eyebrow mt-1.5">{unit}</dt>
-              </div>
-              {i < cells.length - 1 && <span className="numeral text-[2.5rem] text-line-strong sm:text-[2.75rem]">:</span>}
+        <dl aria-hidden="true" className="grid grid-cols-[minmax(min-content,1fr)_repeat(3,minmax(0,1fr))] gap-1.5">
+          {cells.map(([unit, value]) => (
+            <div key={unit} className="flex flex-col-reverse items-center rounded-xl bg-surface-2 px-1.5 pb-2.5 pt-3">
+              <dt className="mt-1 text-xs text-muted">{unit}</dt>
+              <dd className="numeral whitespace-nowrap text-[2.25rem] sm:text-[2.5rem]"><Digits value={value} /></dd>
             </div>
           ))}
         </dl>

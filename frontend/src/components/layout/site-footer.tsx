@@ -15,7 +15,7 @@ const link = "underline decoration-transparent decoration-2 underline-offset-4 h
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t-4 border-fg">
+    <footer className="mt-20 bg-surface">
       <div className="mx-auto w-full max-w-[77.5rem] px-4 pb-8 pt-8 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div>

@@ -31,7 +31,7 @@ export function DataTable({
   );
 }
 
-const headClass = "eyebrow whitespace-nowrap border-b border-fg px-3 py-3";
+const headClass = "eyebrow whitespace-nowrap px-3 py-3";
 
 export function Th({
   children,

@@ -15,19 +15,14 @@ const COPY = {
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
-/** A championship top five: position, a team-colour bar beside the name, points and the gap to the leader. */
+/** A championship top five on tiles: position, a team-colour chip beside the name, points and the gap to the leader. */
 export function TopFive({ kind, standings }: { kind: StandingsKind; standings: TopStandings }) {
   const copy = COPY[kind];
   const rows = standings.entries.slice(0, 5);
   const leader = Math.max(...rows.map((r) => r.points), 1);
   return (
     <div>
-      <p className="eyebrow grid grid-cols-[2.25rem_1fr_auto] border-b border-fg pb-2">
-        <span>Pos</span>
-        <span>{copy.noun}</span>
-        <span>Pts</span>
-      </p>
-      <ol aria-label={`${copy.title} championship top five${standings.season ? `, ${standings.season}` : ""}`}>
+      <ol className="grid gap-1" aria-label={`${copy.title} championship top five${standings.season ? `, ${standings.season}` : ""}`}>
         {rows.map((row, index) => {
           const behind = leader - row.points;
           const color = row.color && HEX.test(row.color) ? row.color : null;
@@ -35,31 +30,32 @@ export function TopFive({ kind, standings }: { kind: StandingsKind; standings: T
             <li
               key={row.slug}
               style={stagger(index + 3)}
-              className="rise grid min-h-[2.75rem] grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center border-b border-line py-2"
+              className="rise t-fast grid min-h-[3.5rem] grid-cols-[2.25rem_0.375rem_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-xl bg-surface-2 px-4 py-2.5 hover:bg-surface-3"
             >
-              <span className="eyebrow">
+              <span className="numeral text-[1.25rem] text-muted">
                 <span className="sr-only">Position </span>
-                {row.position != null ? String(row.position).padStart(2, "0") : <Dash />}
+                {row.position ?? <Dash />}
               </span>
-              <span className="min-w-0 border-l-[3px] pl-2.5 leading-tight" style={{ borderColor: color ?? "var(--line-strong)" }}>
-                <span className="block truncate text-sm font-bold">
+              <span aria-hidden="true" className="h-8 w-1.5 rounded-full" style={{ backgroundColor: color ?? "var(--line-strong)" }} />
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-[0.9375rem] font-bold">
                   {kind === "drivers" ? (
                     <DriverLink slug={row.slug} name={row.name} stretch />
                   ) : (
                     <ConstructorLink slug={row.slug} name={row.name} dot={false} stretch />
                   )}
                 </span>
-                {kind === "drivers" && row.team_name && <span className="mt-0.5 block truncate text-sm text-muted">{row.team_name}</span>}
+                {kind === "drivers" && row.team_name && <span className="mt-0.5 block truncate text-[0.8125rem] text-muted">{row.team_name}</span>}
               </span>
               <span className="text-right leading-tight">
-                <span className="block text-[1.1875rem] font-extrabold tabular-nums tracking-[-0.03em]">{formatPoints(row.points) ?? <Dash />}</span>
-                {behind > 0 && <span className="block text-sm tabular-nums text-muted">−{formatPoints(behind)}</span>}
+                <span className="numeral block text-[1.375rem]">{formatPoints(row.points) ?? <Dash />}</span>
+                {behind > 0 && <span className="block text-[0.8125rem] tabular-nums text-muted">−{formatPoints(behind)}</span>}
               </span>
             </li>
           );
         })}
       </ol>
-      <Link href={copy.href} className="eyebrow mt-4 inline-block whitespace-nowrap hover:text-accent">
+      <Link href={copy.href} className="label mt-4 inline-block whitespace-nowrap hover:text-fg">
         Full table →
       </Link>
     </div>

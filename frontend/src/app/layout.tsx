@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Anybody, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -9,9 +9,9 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { Suspense } from "react";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/seo";
 
-// Archivo does the text, the headlines (at weight 800 and 900) and the figures; Plex Mono is only for small captions.
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin", "latin-ext"], display: "swap" });
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin", "latin-ext"], weight: ["400", "500"], display: "swap" });
+// Anybody, set wide and heavy, does the place names, headings and big figures; Hanken Grotesk does the text.
+const anybody = Anybody({ variable: "--font-anybody", subsets: ["latin", "latin-ext"], axes: ["wdth"], display: "swap" });
+const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin", "latin-ext"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: the inline script sets data-theme before hydration.
-    <html lang="en" className={`${archivo.variable} ${plexMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${anybody.variable} ${hanken.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

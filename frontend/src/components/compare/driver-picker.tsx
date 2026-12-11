@@ -158,7 +158,7 @@ export function DriverPicker({
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        className="w-full rounded-md border border-line-strong bg-bg px-3 py-2 text-sm"
+        className="w-full rounded-md border border-transparent bg-surface px-3 py-2 text-sm"
       />
       {open && (
         <ul

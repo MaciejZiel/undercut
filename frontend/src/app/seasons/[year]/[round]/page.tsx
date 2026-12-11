@@ -159,7 +159,7 @@ async function RoundDetail({ params, searchParams }: Props) {
               href={viewHref(base, { session: active && active.key !== defaultTab?.key ? active.key : null, view: v.key })}
               aria-current={v.key === view ? "page" : undefined}
               className={`t-fast -mb-px whitespace-nowrap border-b-2 py-1.5 text-sm font-bold ${
-                v.key === view ? "border-fg text-fg" : "border-transparent text-muted hover:text-fg"
+                v.key === view ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"
               }`}
             >
               {v.label}
