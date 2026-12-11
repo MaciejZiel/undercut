@@ -34,15 +34,15 @@ export function CalendarView({ year, rounds }: { year: number; rounds: Entry[] }
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Time zone of session times" className="flex gap-1">
+        <div role="group" aria-label="Time zone of session times" className="inline-flex rounded-full bg-surface p-1">
           {MODES.map((m) => (
             <button
               key={m.value}
               type="button"
               aria-pressed={mode === m.value}
               onClick={() => setMode(m.value)}
-              className={`t-fast rounded-md border px-3.5 py-2 text-sm font-bold ${
-                mode === m.value ? "border-accent bg-accent text-accent-fg" : "border-line-strong text-accent hover:border-accent hover:bg-surface"
+              className={`t-fast min-h-9 rounded-full px-4 text-sm font-semibold ${
+                mode === m.value ? "bg-surface-3 text-fg" : "text-muted hover:text-fg"
               }`}
             >
               {m.label}
@@ -72,10 +72,10 @@ function Months({ year, rounds, mode, viewerZone }: { year: number; rounds: Entr
     <div>
       {groupByMonth(rounds).map((g) => (
         <section key={g.key} aria-labelledby={`month-${g.key}`} className="mt-8 first:mt-0">
-          <h3 id={`month-${g.key}`} className="eyebrow mb-2">
+          <h3 id={`month-${g.key}`} className="label mb-2 px-1">
             {g.label}
           </h3>
-          <ol className="border-t border-line">
+          <ol className="grid gap-1">
             {g.entries.map(({ entry, index }) => (
               <RoundCard key={`${entry.round ?? "x"}-${index}`} year={year} entry={entry} mode={mode} viewerZone={viewerZone} />
             ))}
@@ -112,12 +112,12 @@ function RoundCard({ year, entry, mode, viewerZone }: { year: number; entry: Ent
   const headId = `round-${entry.round ?? "x"}-${entry.date}`;
 
   return (
-    <li className="border-b border-line">
+    <li className={`t-fast rounded-xl ${highlight ? "bg-surface-3" : "bg-surface hover:bg-surface-2"}`}>
       <article
         aria-labelledby={headId}
         aria-current={highlight ? "step" : undefined}
-        className={`grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-6 ${
-          highlight ? "-mx-3 bg-surface px-3 sm:-mx-5 sm:px-5 sm:py-5" : ""
+        className={`grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-5 ${
+          highlight ? "sm:py-6" : ""
         } ${cancelled ? "text-muted" : ""}`}
       >
         <p className="timing leading-tight text-muted">
@@ -125,9 +125,9 @@ function RoundCard({ year, entry, mode, viewerZone }: { year: number; entry: Ent
           <span className="mt-1 block text-sm font-bold text-fg">{formatDayMonth(entry.date) ?? <Dash />}</span>
         </p>
         <div className="min-w-0">
-          <h2 id={headId} className={`heading ${completed || cancelled ? "text-lg" : "text-xl sm:text-[1.375rem]"}`}>
+          <h2 id={headId} className={completed || cancelled ? "text-base font-bold leading-snug" : `heading ${highlight ? "text-2xl sm:text-[1.75rem]" : "text-lg sm:text-xl"}`}>
             {entry.round != null && !cancelled ? (
-              <Link href={roundHref(year, entry.round)} className="rowlink hover:text-accent hover:underline">
+              <Link href={roundHref(year, entry.round)} className="rowlink hover:text-accent">
                 {entry.name}
               </Link>
             ) : (
@@ -161,7 +161,7 @@ function RoundCard({ year, entry, mode, viewerZone }: { year: number; entry: Ent
                     {entry.sessions.map((s) => {
                       const when = formatSessionTime(s.start_utc, zone);
                       return (
-                        <li key={s.type} className="flex justify-between gap-3 border-b border-line py-1.5 last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+                        <li key={s.type} className="flex justify-between gap-3 py-1.5">
                           <span className="font-semibold">{sessionLabel(s.type)}</span>
                           {when && s.start_utc ? (
                             <time dateTime={s.start_utc} className="timing text-right">

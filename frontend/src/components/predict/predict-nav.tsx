@@ -14,7 +14,7 @@ export function PredictNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Predictions" className="mb-6 overflow-x-auto overflow-y-hidden">
-      <ul className="flex gap-1 border-b border-line">
+      <ul className="inline-flex gap-1 rounded-full bg-surface p-1">
         {TABS.map((t) => {
           const active = t.href === "/predict" ? pathname === "/predict" || /^\/predict\/\d/.test(pathname) : pathname === t.href || pathname.startsWith(`${t.href}/`);
           return (
@@ -22,7 +22,7 @@ export function PredictNav() {
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`t-fast block whitespace-nowrap border-b-[3px] px-3.5 py-2.5 text-sm font-bold ${active ? "border-accent text-accent" : "border-transparent text-muted hover:text-accent"}`}
+                className={`t-fast block whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${active ? "bg-surface-3 text-fg" : "text-muted hover:text-fg"}`}
               >
                 {t.label}
               </Link>

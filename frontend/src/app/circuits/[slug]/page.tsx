@@ -86,15 +86,15 @@ async function CircuitDetail({ params }: { params: PageProps<"/circuits/[slug]">
           </figure>
         )}
         {!c.outline && (
-          <figure className="m-0 flex min-h-56 flex-col items-center justify-center border border-dashed border-line-strong p-6 text-center">
+          <figure className="m-0 flex min-h-56 flex-col items-center justify-center rounded-xl bg-surface p-6 text-center">
             <p className="display text-5xl text-ghost sm:text-7xl">{c.country}</p>
             <figcaption className="eyebrow mt-3">
               No track outline for this circuit. Free map data exists only for the layouts used since 2023 and a few older ones.
             </figcaption>
           </figure>
         )}
-        <dl aria-label={`${c.name} facts`} className="self-center border-t border-line">
-          <div className="border-b border-line py-4">
+        <dl aria-label={`${c.name} facts`} className="grid gap-1.5 self-center">
+          <div className="rounded-xl bg-surface px-5 py-4">
             <dt className="label">Lap record</dt>
             <dd className="mt-1">
               {lapRecord ? (
@@ -111,20 +111,20 @@ async function CircuitDetail({ params }: { params: PageProps<"/circuits/[slug]">
               )}
             </dd>
           </div>
-          <div className="grid grid-cols-2 gap-x-8">
-            <div className="border-b border-line py-4">
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="rounded-xl bg-surface px-5 py-4">
               <dt className="label">Lap length</dt>
               <dd className="numeral mt-1 text-4xl">
                 
                 {orDash(formatLength(c.length_m))}
               </dd>
             </div>
-            <div className="border-b border-line py-4">
+            <div className="rounded-xl bg-surface px-5 py-4">
               <dt className="label">Grands Prix</dt>
               <dd className="numeral mt-1 text-4xl">{orDash(formatInteger(c.gp_count))}</dd>
             </div>
           </div>
-          <div className="border-b border-line py-4">
+          <div className="rounded-xl bg-surface px-5 py-4">
             <dt className="label">Last Grand Prix</dt>
             <dd className="mt-1 text-xl font-semibold">{orDash(formatDate(c.last_gp_date))}</dd>
           </div>

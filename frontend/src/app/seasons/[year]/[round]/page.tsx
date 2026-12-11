@@ -133,7 +133,7 @@ async function RoundDetail({ params, searchParams }: Props) {
       )}
 
       {tabs.length > 0 && (
-        <nav aria-label="Sessions" className="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
+        <nav aria-label="Sessions" className="mb-4 flex w-fit max-w-full gap-1 overflow-x-auto overflow-y-hidden rounded-full bg-surface p-1">
           {tabs.map((t) => {
             const current = t.key === active?.key;
             return (
@@ -141,8 +141,8 @@ async function RoundDetail({ params, searchParams }: Props) {
                 key={t.key}
                 href={viewHref(base, { session: t.key === defaultTab?.key ? null : t.key, view })}
                 aria-current={current ? "page" : undefined}
-                className={`t-fast -mb-px whitespace-nowrap border-b-[3px] px-4 py-3 text-[0.9375rem] font-bold ${
-                  current ? "border-accent text-accent" : "border-transparent text-muted hover:text-accent"
+                className={`t-fast whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
+                  current ? "bg-surface-3 text-fg" : "text-muted hover:text-fg"
                 }`}
               >
                 {t.label}
