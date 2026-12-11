@@ -26,8 +26,8 @@ export function UnverifiedBanner() {
   }
 
   return (
-    <div className="border-t border-line bg-accent-soft text-sm" data-testid="unverified-banner">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
+    <div className="bg-accent-soft text-sm" data-testid="unverified-banner">
+      <div className="mx-auto flex w-full max-w-[77.5rem] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:px-6 lg:px-10">
         <p className="text-fg">
           Confirm your e-mail address ({user.email}) to make predictions.
         </p>
@@ -35,7 +35,7 @@ export function UnverifiedBanner() {
           type="button"
           onClick={resend}
           disabled={state !== "idle"}
-          className="t-fast font-bold text-accent underline disabled:no-underline disabled:opacity-70"
+          className="t-fast rounded-full bg-accent px-3 py-1 font-bold text-accent-fg hover:bg-accent-hover disabled:opacity-70"
         >
           {state === "sent" ? "Link sent" : state === "sending" ? "Sending…" : "Resend link"}
         </button>

@@ -134,7 +134,7 @@ export function DriverPicker({
 
   return (
     <div className="relative">
-      <label htmlFor={`${uid}-input`} className="mb-1 block text-sm font-semibold">
+      <label htmlFor={`${uid}-input`} className="label mb-1 block">
         {label}
       </label>
       <input
@@ -158,7 +158,7 @@ export function DriverPicker({
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        className="w-full rounded-md border border-line-strong bg-bg px-3 py-2 text-sm"
+        className="t-fast h-11 w-full rounded-lg bg-surface px-3 text-sm placeholder:text-muted hover:bg-surface-2"
       />
       {open && (
         <ul
@@ -166,7 +166,7 @@ export function DriverPicker({
           role="listbox"
           aria-label={label}
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-bg py-1 shadow-lg"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl bg-surface-2 p-1 shadow-lg"
         >
           {status && (
             <li role="presentation" className="px-3 py-2 text-sm text-muted">
@@ -184,7 +184,7 @@ export function DriverPicker({
                 aria-disabled={off || undefined}
                 onClick={() => choose(d)}
                 onMouseMove={() => !off && setActive(i)}
-                className={`flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm ${i === active ? "bg-accent-soft" : ""} ${off ? "cursor-not-allowed text-muted" : ""}`}
+                className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm ${i === active ? "bg-surface-3" : ""} ${off ? "cursor-not-allowed text-muted" : ""}`}
               >
                 <span>{d.name}</span>
                 {off && <span className="text-sm">already selected</span>}

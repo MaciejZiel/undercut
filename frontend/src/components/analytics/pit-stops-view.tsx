@@ -2,6 +2,7 @@
 
 import { DataTable, RowTh, Td, Th, Tr } from "@/components/ui/data-table";
 import { orDash } from "@/components/ui/value";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { compoundLetter, fetchPitStops, formatSeconds, methodLabel, type AnalyticsRef, type PitStops } from "./data";
 import { RequestState } from "./chart-frame";
 import { useAnalytics } from "./hooks";
@@ -22,15 +23,24 @@ export function PitStopsView({ refs }: { refs: AnalyticsRef }) {
 
 function change(from: string | null, to: string | null) {
   if (!from && !to) return null;
-  return `${compoundLetter(from)} → ${compoundLetter(to)}`;
+  const a = compoundLetter(from);
+  const b = compoundLetter(to);
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {a}
+      <ArrowRightIcon aria-hidden="true" className="size-3.5 text-muted" />
+      <span className="sr-only"> to </span>
+      {b}
+    </span>
+  );
 }
 
 function PitStopsPanel({ data }: { data: PitStops }) {
   const method = methodLabel(data.method);
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <section aria-labelledby="pit-rank-h">
-        <h3 id="pit-rank-h" className="text-base font-bold">
+        <h3 id="pit-rank-h" className="mb-2 text-base font-semibold">
           Fastest pit stops by team
         </h3>
         <DataTable caption={`Team ranking of the fastest pit stops by ${method}`} minWidth="30rem">
@@ -57,7 +67,7 @@ function PitStopsPanel({ data }: { data: PitStops }) {
         </DataTable>
       </section>
       <section aria-labelledby="pit-all-h">
-        <h3 id="pit-all-h" className="mb-2 text-base font-bold">
+        <h3 id="pit-all-h" className="mb-2 text-base font-semibold">
           All pit stops
         </h3>
         <DataTable caption="All pit stops" minWidth="38rem">

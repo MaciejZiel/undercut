@@ -4,6 +4,7 @@ import { formatClock } from "@/lib/replay/format";
 import type { PlaybackController } from "@/lib/replay/controller";
 import type { ReplayEvent, ReplayEventKind } from "@/lib/replay/types";
 import { usePlayback } from "./use-playback";
+import { ChevronDownIcon } from "@/components/ui/icons";
 
 const KIND: Record<ReplayEventKind, { short: string; tone: string }> = {
   start: { short: "S", tone: "bg-fg text-bg" },
@@ -85,20 +86,23 @@ export function Timeline({
         onChange={(e) => controller.seek(Number(e.target.value))}
         aria-label="Timeline"
         aria-valuetext={`${formatClock(value)}${lapNow ? `, lap ${lapNow}` : ""}`}
-        className="h-5 w-full cursor-pointer accent-[var(--accent)]"
+        className="h-5 w-full cursor-pointer bg-transparent accent-[var(--accent)] [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-accent [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-surface-3 [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-surface-3 [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent"
       />
       <p className="mt-1 text-sm text-muted">
         Markers: S start, P pit stop (small ticks), SC safety car, VSC virtual safety car, R red flag, F chequered flag.
       </p>
-      <details className="mt-2 text-sm">
-        <summary className="cursor-pointer font-semibold">Race events ({events.length})</summary>
+      <details className="group mt-3 text-sm">
+        <summary className="t-fast inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-full bg-surface-2 px-4 font-semibold hover:bg-surface-3 [&::-webkit-details-marker]:hidden">
+          Race events ({events.length})
+          <ChevronDownIcon aria-hidden="true" className="size-4 text-muted transition-transform group-open:rotate-180" />
+        </summary>
         <ul className="mt-2 grid max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
           {events.map((e, i) => (
             <li key={i}>
               <button
                 type="button"
                 onClick={() => controller.seek(e.t)}
-                className="t-fast w-full rounded px-2 py-1 text-left hover:bg-surface-2"
+                className="t-fast w-full rounded-lg px-3 py-1.5 text-left hover:bg-surface-2"
               >
                 <span className="timing mr-2 text-muted">{formatClock(e.t)}</span>
                 {e.label} <span className="text-muted">(lap {e.lap})</span>

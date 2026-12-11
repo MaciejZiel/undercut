@@ -141,7 +141,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          className="t-fast h-11 w-full rounded-md border border-line-strong bg-bg pl-9 pr-8 text-sm placeholder:text-muted hover:border-accent"
+          className="t-fast h-11 w-full rounded-md border border-transparent bg-surface pl-9 pr-8 text-sm placeholder:text-muted hover:border-accent"
         />
         <kbd
           aria-hidden="true"
@@ -154,7 +154,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
           role="listbox"
           aria-label="Search suggestions"
           hidden={!showPanel}
-          className="absolute left-0 right-0 top-full z-40 mt-1 max-h-[70vh] min-w-72 overflow-y-auto border border-fg bg-bg p-1 sm:left-auto sm:w-96"
+          className="absolute left-0 right-0 top-full z-40 mt-1 max-h-[70vh] min-w-72 overflow-y-auto rounded-lg bg-surface-2 shadow-[0_16px_40px_rgb(0_0_0/0.45)] p-1 sm:left-auto sm:w-96"
         >
           {status === "loading" && groups.length === 0 && (
             <p role="presentation" className="px-3 py-2 text-sm text-muted">

@@ -9,7 +9,7 @@ import { DetailPageSkeleton } from "@/components/states/page-skeletons";
 import { EmptyState } from "@/components/states/empty-state";
 import { EntityHeader } from "@/components/ui/entity-header";
 import { ConstructorLink, Nationality } from "@/components/ui/entity-links";
-import { StatTiles } from "@/components/ui/stat-tiles";
+import { CareerRecord } from "@/components/ui/career-record";
 import { DriverFormRow } from "@/components/catalog/driver-form";
 import { DriverLastResultsTable, DriverSeasonsTable } from "@/components/catalog/driver-tables";
 import { getDriver } from "@/lib/api/queries";
@@ -78,24 +78,22 @@ async function DriverDetail({ params }: { params: PageProps<"/drivers/[slug]">["
         <FavoriteButton kind="driver" slug={driver.slug} name={name} />
         <Link
           href={buildHref("/compare", { a: driver.slug })}
-          className="t-fast inline-block rounded-md border border-line-strong px-3.5 py-2 text-sm font-bold text-accent hover:border-accent hover:bg-surface"
+          className="press inline-flex min-h-10 items-center rounded-full bg-surface-2 px-5 text-sm font-semibold hover:bg-surface-3"
         >
           Compare with&hellip;
         </Link>
       </EntityHeader>
-      <StatTiles
+      <CareerRecord
         label={`${name} career statistics`}
-        stats={[
-          { label: "Starts", value: formatInteger(stats.starts) },
-          { label: "Wins", value: formatInteger(stats.wins) },
-          { label: "Podiums", value: formatInteger(stats.podiums) },
+        record={{ starts: stats.starts, wins: stats.wins, podiums: stats.podiums }}
+        facts={[
+          { label: "Titles", value: formatInteger(stats.titles), hint: "Not available yet" },
           { label: "Pole positions", value: formatInteger(stats.poles) },
           { label: "Fastest laps", value: formatInteger(stats.fastest_laps) },
-          { label: "Titles", value: formatInteger(stats.titles), hint: "Not available yet" },
           { label: "Career points", value: formatPoints(stats.points) },
           {
             label: "Current or last team",
-            value: driver.team ? <span className="text-base"><ConstructorLink {...driver.team} /></span> : null,
+            value: driver.team ? <ConstructorLink {...driver.team} /> : null,
           },
         ]}
       />

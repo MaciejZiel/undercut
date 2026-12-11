@@ -54,21 +54,21 @@ export function NavMenu({ item, linkClass }: { item: NavItem; linkClass: (active
         aria-controls={panelId}
         aria-current={active ? "true" : undefined}
         onClick={() => setOpen((o) => !o)}
-        className={`${linkClass(active)} gap-1`}
+        className={`${linkClass(active)} press gap-1`}
       >
         {item.label}
-        <ChevronDownIcon className={open ? "rotate-180" : ""} />
+        <ChevronDownIcon className={`transition-transform duration-200 ease-[var(--ease-out)] ${open ? "rotate-180" : ""}`} />
       </button>
       <ul
         id={panelId}
         hidden={!open}
-        className="absolute left-0 top-full z-30 -mt-1 w-64 border border-fg bg-bg p-1.5"
+        className="pop absolute left-0 top-full z-30 mt-1 w-64 rounded-xl bg-surface-2 shadow-[0_16px_40px_rgb(0_0_0/0.45)] p-1.5"
       >
         {item.children?.map((l) => (
           <li key={l.href}>
             <Link
               href={l.href}
-              className="t-fast block px-3 py-2.5 hover:bg-surface"
+              className="t-fast block rounded-lg px-3 py-2.5 hover:bg-surface-3"
             >
               <span className="font-semibold">{l.label}</span>
             </Link>

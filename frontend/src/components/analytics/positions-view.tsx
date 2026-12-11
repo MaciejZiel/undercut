@@ -42,8 +42,8 @@ function PositionsPanel({ data }: { data: Positions }) {
               aria-pressed={on}
               onClick={() => setHighlight(on ? null : d.code)}
               title={`${d.full_name}, ${d.constructor_name}`}
-              className={`t-fast inline-flex w-full items-center gap-2 rounded-sm border px-2 py-1 text-sm font-semibold ${
-                on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg"
+              className={`t-fast inline-flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 text-sm font-semibold ${
+                on ? "bg-surface-3 text-fg" : "bg-surface text-fg hover:bg-surface-2"
               } ${faded ? "opacity-40" : ""}`}
             >
               <span

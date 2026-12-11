@@ -1,75 +1,56 @@
 @import "tailwindcss";
-/* theme: bright photographic (v2) */
-
 /*
- * Look: a race-desk broadsheet. Warm paper, black ink, one red. Rules do the work boxes usually do: a heavy
- * rule opens a section, hairlines separate rows, vertical rules split columns. Team colours are data (a bar
- * beside a name), never a panel colour. Red marks what is next and what is active, never decoration.
+ * Look: a night session. Dark tarmac, light text, sodium-lamp amber for what is next and what is active.
+ * Blocks of slightly lighter tarmac group things; there are no hairlines between rows, a row is its own
+ * tile or sits on a zebra stripe. Team colours are data (a chip beside a name), never a panel colour.
+ * Dark is the default; the light palette is the same system in daylight, picked with the toggle.
  */
 :root {
-  color-scheme: light;
-  --bg: #f2efe7;
-  --surface: #e9e5d9;
-  --surface-2: #ddd8c9;
-  --line: #cbc7bc;
-  --line-strong: #aaa79f;
-  --fg: #1d1e1b;
-  --fg-muted: #5a5851;
-  --accent: #b8341a;
-  --accent-hover: #962a14;
-  --accent-fg: #ffffff;
-  --accent-soft: #e9e5d9;
-  --ghost: #d7d3c9;
-  --flag: #b8341a;
-  --on-flag: #ffffff;
-  --positive: #1f6b52;
-  --danger: #a8322a;
-  --focus: #1d1e1b;
-}
-
-/* Dark palette: follows the system unless the visitor picked light. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #171814;
-    --surface: #20221c;
-    --surface-2: #2a2c25;
-    --line: #34362f;
-    --line-strong: #4a4c43;
-    --fg: #f2efe7;
-    --fg-muted: #a9a69c;
-    --accent: #ff7a5c;
-    --accent-hover: #ff9a82;
-    --accent-fg: #171814;
-    --accent-soft: #20221c;
-    --ghost: #2a2c25;
-    --flag: #ff7a5c;
-    --on-flag: #171814;
-    --positive: #5fd0a3;
-    --danger: #ff8a80;
-    --focus: #f2efe7;
-  }
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #171814;
-  --surface: #20221c;
-  --surface-2: #2a2c25;
-  --line: #34362f;
-  --line-strong: #4a4c43;
-  --fg: #f2efe7;
-  --fg-muted: #a9a69c;
-  --accent: #ff7a5c;
-  --accent-hover: #ff9a82;
-  --accent-fg: #171814;
-  --accent-soft: #20221c;
-  --ghost: #2a2c25;
-  --flag: #ff7a5c;
-  --on-flag: #171814;
-  --positive: #5fd0a3;
-  --danger: #ff8a80;
-  --focus: #f2efe7;
+  --bg: #101114;
+  --surface: #17181c;
+  --surface-2: #1f2025;
+  --surface-3: #2a2b31;
+  --line: #24252a;
+  --line-strong: #3a3b42;
+  --fg: #eeece6;
+  --fg-muted: #a09e98;
+  --accent: #ffb02e;
+  --accent-hover: #ffc35c;
+  --accent-fg: #16130c;
+  --accent-soft: #2a2416;
+  --ghost: #2a2b31;
+  --flag: #ffb02e;
+  --on-flag: #16130c;
+  --trail: #ff2e6e;
+  --fastest: #b06cff;
+  --positive: #3ddc84;
+  --danger: #ff6b6b;
+  --focus: #ffb02e;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f3f1;
+  --surface: #e8e8e4;
+  --surface-2: #deded9;
+  --surface-3: #d2d2cc;
+  --line: #d9d9d3;
+  --line-strong: #b9b9b2;
+  --fg: #141518;
+  --fg-muted: #55565b;
+  --accent: #7a4500;
+  --accent-hover: #5f3600;
+  --accent-fg: #ffffff;
+  --accent-soft: #f3e6cf;
+  --ghost: #dcdcd6;
+  --flag: #7a4500;
+  --on-flag: #ffffff;
+  --trail: #d0245a;
+  --fastest: #7b2cbf;
+  --positive: #1f6b52;
+  --danger: #b3261e;
+  --focus: #141518;
 }
 
 @theme inline {
@@ -88,14 +69,17 @@
   --color-danger: var(--danger);
   --color-positive: var(--positive);
   --color-line-strong: var(--line-strong);
+  --color-surface-3: var(--surface-3);
+  --color-fastest: var(--fastest);
   --color-accent-hover: var(--accent-hover);
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --radius-sm: 0;
-  --radius-md: 0.125rem;
-  --radius-lg: 0.125rem;
-  --radius-xl: 0.125rem;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anybody), var(--font-hanken), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
   --breakpoint-xs: 22.5rem;
 }
 
@@ -122,19 +106,23 @@ body {
   }
 }
 
-/* Race names, driver names and page titles: Archivo Black weight, capitals, set tight. */
+/* Race names, driver names and page titles: Anybody at its widest and heaviest, capitals. */
 .display {
+  font-family: var(--font-display);
+  font-stretch: 150%;
   font-weight: 900;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
   text-transform: uppercase;
   text-wrap: balance;
 }
 
 /* Large figures (position, points, countdown): heavy, tight, tabular. */
 .numeral {
+  font-family: var(--font-display);
+  font-stretch: 110%;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -156,8 +144,12 @@ body {
 
 /* Section titles inside a page (h2, h3): heavy sentence case, tight. */
 .heading {
+  font-family: var(--font-display);
+  font-stretch: 115%;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
+  /* Wide letters break between words, never inside one. */
+  overflow-wrap: normal;
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -174,29 +166,15 @@ table {
   border-radius: 4px;
 }
 
-/* Theme toggle icons swap by CSS so server and client markup match. */
-.show-in-dark {
+/* Theme toggle icons swap by CSS so server and client markup match. Dark is the default. */
+.show-in-light {
   display: none;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .show-in-light {
-    display: none;
-  }
-  :root:not([data-theme="light"]) .show-in-dark {
-    display: block;
-  }
 }
 :root[data-theme="light"] .show-in-light {
   display: block;
 }
 :root[data-theme="light"] .show-in-dark {
   display: none;
-}
-:root[data-theme="dark"] .show-in-light {
-  display: none;
-}
-:root[data-theme="dark"] .show-in-dark {
-  display: block;
 }
 
 /* A results table that turns into a two-line list under 640 px: position | name and team | gap and points.
@@ -268,9 +246,6 @@ table {
   position: relative;
   cursor: pointer;
 }
-:is(tr, li):has(a.rowlink):hover {
-  background-color: color-mix(in srgb, var(--fg) 4%, transparent);
-}
 a.rowlink::after {
   content: "";
   position: absolute;
@@ -283,8 +258,40 @@ a.rowlink::after {
 }
 
 .skeleton {
-  background: var(--surface-2);
-  border-radius: 4px;
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+}
+
+/* Text selection and scrollbars in the palette, not the browser's blue and grey. */
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+html {
+  scrollbar-color: var(--surface-3) var(--bg);
+}
+
+/* Tables: rows sit on a zebra stripe instead of hairlines. In the base layer, so a table can opt out with utilities. */
+@layer base {
+  table tbody tr:nth-child(odd) > :is(td, th) {
+    background-color: color-mix(in srgb, var(--fg) 3.5%, transparent);
+  }
+  table tbody tr > :first-child {
+    border-start-start-radius: var(--radius-sm);
+    border-end-start-radius: var(--radius-sm);
+  }
+  table tbody tr > :last-child {
+    border-start-end-radius: var(--radius-sm);
+    border-end-end-radius: var(--radius-sm);
+  }
+}
+
+/* Hover tint in the base layer: a tile that sets its own background sets its own hover too. */
+@layer base {
+  li:has(a.rowlink):hover,
+  tr:has(a.rowlink):hover > :is(td, th) {
+    background-color: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -376,24 +383,7 @@ a.rowlink::after {
     scroll-behavior: auto !important;
   }
 }
-/* v3 */
-/* v4 */
-/* v5 */
-/* v6 */
-/* v7 */
-/* v8 */
-/* v9 */
-/* v10 */
-/* v11 */
-/* v12 */
-/* v13 */
-/* v14 */
-/* v15 */
-/* v16 */
-/* v17 */
-/* v18 */
 
-/* v-audit */
 
 /* Anything that can be clicked says so, in every browser. */
 a[href],
@@ -449,7 +439,6 @@ summary::-webkit-details-marker {
   display: none;
 }
 }
-/* v-cursor */
 
 /* One select look in every browser: no native arrow, a chevron drawn in the text colour. */
 select {
@@ -467,4 +456,91 @@ select {
   background-repeat: no-repeat;
   padding-right: 2rem;
 }
-/* v-select */
+
+/* Body rows never draw a hairline; the zebra stripe above separates them. */
+table tbody tr {
+  border-color: transparent;
+}
+
+/* Motion: one strong ease-out for everything the visitor triggers. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pressable things answer the press. */
+  .press {
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  /* A link arrow leans towards where it goes, on devices that hover. */
+  @media (hover: hover) and (pointer: fine) {
+    .nudge > svg {
+      transition: transform 200ms var(--ease-out);
+    }
+    .nudge:hover > svg {
+      transform: translateX(3px);
+    }
+  }
+
+  /* Menus grow out of their trigger instead of popping in (on first render or when [hidden] lifts). */
+  .pop {
+    transform-origin: top center;
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  /* Route change: the header and footer hold still, the old page leaves fast, the new one settles in. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-old(.page) {
+    animation: 120ms ease-out both vt-fade reverse;
+  }
+  ::view-transition-new(.page) {
+    animation: 260ms var(--ease-out) 60ms both vt-rise;
+  }
+  /* A circuit drawn on two pages travels between them. */
+  ::view-transition-group(.morph) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-in-out);
+  }
+  ::view-transition-image-pair(.morph) {
+    animation-name: vt-via-blur;
+  }
+  @keyframes vt-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(2px);
+    }
+  }
+  @keyframes vt-via-blur {
+    40% {
+      filter: blur(3px);
+    }
+  }
+}
+
+/* OpenStreetMap only serves light tiles: dim and invert them so the map sits in the dark theme. */
+:root:not([data-theme="light"]) .osm-map {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}

@@ -22,7 +22,7 @@ export type FilterField =
     };
 
 const control =
-  "t-fast h-11 w-full rounded-md border border-line-strong bg-bg px-3 text-sm placeholder:text-muted hover:border-accent";
+  "t-fast h-11 w-full rounded-lg bg-surface px-3 text-sm placeholder:text-muted hover:bg-surface-2";
 
 /**
  * Filters as a plain GET form: state lives in the URL, it works without
@@ -55,7 +55,7 @@ export function FilterForm({
         const id = `filter-${f.name}`;
         return (
           <div key={f.name} className="flex min-w-0 flex-col gap-1">
-            <label htmlFor={id} className="text-sm font-bold text-muted">
+            <label htmlFor={id} className="label">
               {f.label}
             </label>
             {f.kind === "select" ? (
@@ -97,12 +97,12 @@ export function FilterForm({
       <div className="flex items-center gap-2">
         <button
           type="submit"
-          className="t-fast h-11 rounded-md bg-accent px-5 text-sm font-bold text-accent-fg hover:bg-accent-hover"
+          className="press h-11 rounded-full bg-accent px-6 text-sm font-bold text-accent-fg hover:bg-accent-hover"
         >
           Apply
         </button>
         {active && (
-          <Link href={resetHref} className="t-fast h-11 content-center px-2 text-sm font-bold text-accent underline underline-offset-4 hover:no-underline">
+          <Link href={resetHref} className="press h-11 content-center rounded-full bg-surface-2 px-5 text-sm font-semibold hover:bg-surface-3">
             Reset
           </Link>
         )}

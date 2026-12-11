@@ -112,10 +112,10 @@ export function LoginForm({
         {busy ? "Signing in…" : "Sign in"}
       </button>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <Link href="/reset" className="text-accent underline">
+        <Link href="/reset" className="font-semibold text-accent underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-accent">
           Forgot your password?
         </Link>
-        <Link href={registerHref(registerNext ?? next)} className="text-accent underline">
+        <Link href={registerHref(registerNext ?? next)} className="font-semibold text-accent underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-accent">
           Create an account
         </Link>
       </div>
@@ -192,7 +192,7 @@ export function RegisterScreen() {
       footer={
         <>
           Already registered?{" "}
-          <Link href={loginHref(next)} className="text-accent underline">
+          <Link href={loginHref(next)} className="font-semibold text-accent underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-accent">
             Sign in
           </Link>
         </>
@@ -334,7 +334,7 @@ export function RequestResetScreen() {
   }
 
   return (
-    <FormCard title="Reset your password" footer={<Link href="/login" className="text-accent underline">Back to sign in</Link>}>
+    <FormCard title="Reset your password" footer={<Link href="/login" className="font-semibold text-accent underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-accent">Back to sign in</Link>}>
       {sent ? (
         <Notice tone="success">If an account exists for {email}, a reset link is on its way. The link works for one hour.</Notice>
       ) : (

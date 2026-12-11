@@ -98,6 +98,23 @@ export const ArrowRightIcon = (p: IconProps) => (
     <path d="M4 12h15m-6-6 6 6-6 6" />
   </Base>
 );
+export const CloseIcon = (p: IconProps) => (
+  <Base width="18" height="18" {...p}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Base>
+);
+/** External link: the page leaves the site. */
+export const ArrowUpRightIcon = (p: IconProps) => (
+  <Base width="14" height="14" {...p}>
+    <path d="M7 17 17 7M8 7h9v9" />
+  </Base>
+);
+/** Pole position, fastest lap and other single marks in a grid of results. */
+export const StarIcon = (p: IconProps) => (
+  <Base width="14" height="14" {...p}>
+    <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+  </Base>
+);
 
 export const TAB_ICONS = {
   dashboard: DashboardIcon,

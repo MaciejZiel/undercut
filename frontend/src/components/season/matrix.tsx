@@ -12,32 +12,41 @@ type Matrix = S["Matrix"];
 type Category = S["MatrixCell"]["category"];
 
 /**
- * Colour is never the only carrier: every category has its own symbol and the cell text is the
+ * Colour is never the only carrier: every category has its own drawn mark and the cell text is the
  * position. Backgrounds mix theme tokens, so they follow the light and dark themes.
  */
-export const CATEGORY: Record<Category, { label: string; symbol: string; style: CSSProperties }> = {
+export const CATEGORY: Record<Category, { label: string; style: CSSProperties }> = {
   win: {
     label: "Win",
-    symbol: "★",
     style: { backgroundColor: "color-mix(in srgb, var(--accent) 45%, var(--surface))", fontWeight: 800 },
   },
   podium: {
     label: "Podium",
-    symbol: "▲",
     style: { backgroundColor: "color-mix(in srgb, var(--accent) 22%, var(--surface))", fontWeight: 700 },
   },
   points: {
     label: "Points finish",
-    symbol: "●",
     style: { backgroundColor: "color-mix(in srgb, var(--fg-muted) 22%, var(--surface))" },
   },
-  no_points: { label: "Finished outside the points", symbol: "○", style: {} },
+  no_points: { label: "Finished outside the points", style: {} },
   dnf: {
     label: "Did not finish",
-    symbol: "✕",
     style: { backgroundColor: "color-mix(in srgb, var(--danger) 22%, var(--surface))" },
   },
 };
+
+/** The category's shape, drawn so it keeps one size and weight whatever the font: star, triangle, dot, ring, cross. */
+export function CategoryMark({ category, className = "size-2" }: { category: Category; className?: string }) {
+  return (
+    <svg viewBox="0 0 10 10" aria-hidden="true" data-mark={category} className={`inline-block shrink-0 ${className}`}>
+      {category === "win" && <path d="M5 .6 6.3 3.6 9.6 3.9 7.1 6.1 7.9 9.4 5 7.7 2.1 9.4 2.9 6.1.4 3.9 3.7 3.6z" fill="currentColor" />}
+      {category === "podium" && <path d="M5 1 9.5 9h-9z" fill="currentColor" />}
+      {category === "points" && <circle cx="5" cy="5" r="3.6" fill="currentColor" />}
+      {category === "no_points" && <circle cx="5" cy="5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.4" />}
+      {category === "dnf" && <path d="m2 2 6 6M8 2 2 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
+    </svg>
+  );
+}
 
 const ORDER: Category[] = ["win", "podium", "points", "no_points", "dnf"];
 
@@ -68,28 +77,24 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
   }
   return (
     <div>
-      <ul aria-label="Legend" className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <ul aria-label="Legend" className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
         {ORDER.map((c) => (
-          <li key={c} className="flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="timing grid size-6 place-items-center rounded border border-line text-sm"
-              style={CATEGORY[c].style}
-            >
-              {CATEGORY[c].symbol}
+          <li key={c} className="flex items-center gap-2">
+            <span aria-hidden="true" className="grid size-6 place-items-center rounded-md bg-surface-2 text-fg" style={CATEGORY[c].style}>
+              <CategoryMark category={c} className="size-2.5" />
             </span>
             {CATEGORY[c].label}
           </li>
         ))}
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="grid size-6 place-items-center rounded border border-line text-sm text-muted">
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="grid size-6 place-items-center rounded-md bg-surface-2">
             &mdash;
           </span>
           Did not take part
         </li>
       </ul>
-      <div className="relative overflow-x-auto rounded-lg border border-line bg-bg" tabIndex={0} role="region" aria-label={`${matrix.year} results matrix, scrolls horizontally`}>
-        <table className="border-collapse text-sm">
+      <div className="relative overflow-x-auto rounded-xl bg-surface p-1" tabIndex={0} role="region" aria-label={`${matrix.year} results matrix, scrolls horizontally`}>
+        <table className="w-max border-separate border-spacing-[2px] text-sm">
           <caption className="sr-only">
             {matrix.year} race results by driver and round. Each cell shows the finishing position and a symbol for the category.
           </caption>
@@ -97,7 +102,7 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-10 min-w-44 border-b border-r border-line bg-surface-2 px-3 py-2 text-left text-sm font-bold text-muted"
+                className="sticky left-0 z-10 min-w-36 bg-surface px-3 py-2 text-left text-sm font-semibold text-muted"
               >
                 Driver
               </th>
@@ -106,7 +111,7 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
                   key={r.round}
                   scope="col"
                   title={r.name}
-                  className="timing border-b border-line bg-surface-2 px-1 py-2 text-center text-sm font-bold text-muted"
+                  className="timing px-1 py-2 text-center text-sm font-semibold text-muted"
                 >
                   <span aria-hidden="true">R{r.round}</span>
                   <span className="sr-only">
@@ -114,17 +119,17 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
                   </span>
                 </th>
               ))}
-              <th scope="col" className="border-b border-l border-line bg-surface-2 px-3 py-2 text-right text-sm font-bold text-muted">
+              <th scope="col" className="px-3 py-2 text-right text-sm font-semibold text-muted">
                 Points
               </th>
             </tr>
           </thead>
           <tbody>
             {matrix.drivers.map((d) => (
-              <tr key={d.slug} className="border-b border-line last:border-b-0">
+              <tr key={d.slug}>
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 whitespace-nowrap border-r border-line bg-surface px-3 py-1.5 text-left font-normal"
+                  className="sticky left-0 z-10 whitespace-nowrap bg-surface px-3 py-1.5 text-left font-normal"
                 >
                   <span className="flex items-center gap-2">
                     <span className="timing w-5 text-right text-sm text-muted">{d.position ?? <Dash />}</span>
@@ -141,12 +146,12 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
                       key={r.round}
                       title={full}
                       style={cell ? CATEGORY[cell.category].style : undefined}
-                      className="timing h-9 min-w-12 whitespace-nowrap border-l border-line px-1 text-center"
+                      className="timing h-9 min-w-10 whitespace-nowrap rounded-[4px] bg-surface-2 px-1 text-center"
                     >
                       {cell ? (
                         <>
-                          <span aria-hidden="true">
-                            <span className="mr-0.5 text-[0.6rem]">{CATEGORY[cell.category].symbol}</span>
+                          <span aria-hidden="true" className="inline-flex items-center gap-1">
+                            <CategoryMark category={cell.category} />
                             {text}
                           </span>
                           <span className="sr-only">{full}</span>
@@ -162,7 +167,7 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
                     </td>
                   );
                 })}
-                <td className="timing border-l border-line px-3 text-right font-bold">{formatPoints(d.points) ?? <Dash />}</td>
+                <td className="timing px-3 text-right font-bold">{formatPoints(d.points) ?? <Dash />}</td>
               </tr>
             ))}
           </tbody>

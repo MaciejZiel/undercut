@@ -15,14 +15,20 @@ import { Dash, orDash } from "@/components/ui/value";
 
 type S = components["schemas"];
 
-/** Arrow for places gained or lost. Colour is never the only signal: the arrow shape and text say it too. */
+/** Drawn triangle for places gained or lost. Colour is never the only signal: the shape and text say it too. */
 export function PositionChange({ change }: { change: number | null }) {
   const d = describePositionChange(change);
   if (!d) return <Dash label="No grid position" />;
   const color = d.direction === "up" ? "text-positive" : d.direction === "down" ? "text-danger" : "text-muted";
   return (
     <span title={d.label} className={`inline-flex items-center justify-end gap-1 ${color}`}>
-      <span aria-hidden="true">{d.symbol}</span>
+      {d.direction === "same" ? (
+        <span aria-hidden="true">{d.symbol}</span>
+      ) : (
+        <svg viewBox="0 0 10 10" aria-hidden="true" data-direction={d.direction} className={`size-2 ${d.direction === "down" ? "rotate-180" : ""}`}>
+          <path d="M5 1.5 9 8.5H1z" fill="currentColor" />
+        </svg>
+      )}
       {d.direction !== "same" && (
         <span aria-hidden="true" className="timing">
           {d.amount}
@@ -65,7 +71,7 @@ function GapCell({ r, winner, maxGap, index }: { r: S["RaceResult"]; winner: S["
         <span>{text}</span>
         <span
           aria-hidden="true"
-          className="grow-x mt-1 block h-[3px] rounded-[1px] bg-accent/40"
+          className="grow-x mt-1 block h-[3px] rounded-[1px] bg-accent/40 max-sm:hidden"
           style={{ width: `${Math.max(2, Math.round((gap / maxGap) * 100))}%`, minWidth: "2px", "--i": Math.min(index, 12) } as React.CSSProperties}
         />
       </span>
@@ -198,7 +204,7 @@ export function QualifyingResultsTable({
               </Tr>
               {cutDigit && (
                 <tr aria-hidden="true">
-                  <td colSpan={single ? 4 : 6} className="border-b-[3px] border-fg p-0 pb-0.5 text-right text-sm font-bold text-muted">
+                  <td colSpan={single ? 4 : 6} className="bg-transparent px-3 pb-1 pt-4 text-sm font-semibold text-muted">
                     {prefix}
                     {Number(cutDigit) + 1} cut
                   </td>

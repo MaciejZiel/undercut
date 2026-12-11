@@ -41,7 +41,7 @@ export function AccountButton() {
       <Link
         href="/login"
         aria-label="Account: sign in"
-        className="t-fast grid size-11 place-items-center border border-line-strong bg-bg text-fg hover:border-accent hover:text-accent"
+        className="press grid size-11 place-items-center rounded-full bg-surface text-fg hover:bg-surface-2 hover:text-accent"
       >
         <UserIcon />
       </Link>
@@ -73,7 +73,7 @@ export function AccountButton() {
     }
   }
 
-  const itemClass = "t-fast block w-full px-3 py-2.5 text-left text-sm hover:bg-surface focus:bg-surface";
+  const itemClass = "t-fast block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-surface-3 focus:bg-surface-3";
 
   return (
     <div ref={wrapper} className="relative" onKeyDown={onKeyDown}>
@@ -85,7 +85,7 @@ export function AccountButton() {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="t-fast grid size-11 place-items-center bg-accent-soft text-sm font-extrabold text-accent"
+        className="press grid size-11 place-items-center rounded-full bg-accent-soft text-sm font-extrabold text-accent"
       >
         {initials(name)}
       </button>
@@ -94,7 +94,7 @@ export function AccountButton() {
           id={menuId}
           role="menu"
           aria-label="Account"
-          className="absolute right-0 top-12 z-40 w-56 border border-fg bg-bg p-1"
+          className="pop absolute right-0 top-12 z-40 w-56 rounded-xl bg-surface-2 shadow-[0_16px_40px_rgb(0_0_0/0.45)] p-1"
         >
           <p className="truncate px-3 py-2 text-sm text-muted">{name}</p>
           {ITEMS.map((item) => (

@@ -42,22 +42,27 @@ async function DriverList({ searchParams }: { searchParams: PageProps<"/drivers"
   const nationality = first(sp.nationality);
   const constructor = first(param(sp, "constructor"));
   const q = first(sp.q);
-  const latest = (await getSeasons(1))?.results[0]?.year;
-  const { season, defaulted } = resolveSeasonFilter({
+  const years = (await getSeasons(1))?.results.map((s) => s.year) ?? [];
+  const resolved = resolveSeasonFilter({
     season: sp.season,
-    latest,
+    latest: years[0],
     hasOtherFilters: Boolean(nationality || constructor || q),
   });
+  const { defaulted } = resolved;
+  let season = resolved.season;
   const ordering = parseChoice(sp.ordering, ORDERINGS, "family_name");
   const page = parseIntParam(sp.page) ?? 1;
 
+  let data = await getDrivers({ season, nationality, constructor, q, ordering, page, page_size: PAGE_SIZE });
+  // Next year's season is listed as soon as its calendar is out, long before it has a field:
+  // the default falls back to the newest season that has drivers.
+  if (defaulted && data?.count === 0 && years[1] !== undefined) {
+    season = years[1];
+    data = await getDrivers({ season, nationality, constructor, q, ordering, page, page_size: PAGE_SIZE });
+  }
   const filters = { season, nationality, constructor, q };
   const sortState = { ...filters, ordering: ordering === "family_name" ? undefined : ordering };
-
-  const [data, teams] = await Promise.all([
-    getDrivers({ ...filters, ordering, page, page_size: PAGE_SIZE }),
-    getConstructors({ season, ordering: "-starts", page_size: 100 }),
-  ]);
+  const teams = await getConstructors({ season, ordering: "-starts", page_size: 100 });
 
   const hasFilters = Boolean((season && !defaulted) || nationality || constructor || q);
   const form = (
@@ -100,9 +105,9 @@ async function DriverList({ searchParams }: { searchParams: PageProps<"/drivers"
     <>
       {form}
       {defaulted && (
-        <p className="text-sm text-muted">
+        <p className="mb-4 text-sm text-muted">
           Showing the {season} season.{" "}
-          <Link className="font-semibold underline" href="/drivers?season=all">
+          <Link className="font-semibold text-fg underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href="/drivers?season=all">
             Show every driver in history
           </Link>
         </p>

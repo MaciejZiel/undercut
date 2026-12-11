@@ -93,7 +93,7 @@ export function CompareView({ initial }: { initial: CompareState }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <form onSubmit={submitSeason} className="grid grid-cols-1 gap-4 border-y border-line py-4 sm:grid-cols-3">
+      <form onSubmit={submitSeason} className="grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
         <DriverPicker
           label="First driver"
           value={state.a ? { slug: state.a, name: nameOf(state.a, query.data?.a.driver.name) } : null}
@@ -107,7 +107,7 @@ export function CompareView({ initial }: { initial: CompareState }) {
           disabledSlug={state.a}
         />
         <div>
-          <label htmlFor="compare-season" className="mb-1 block text-sm font-semibold">
+          <label htmlFor="compare-season" className="label mb-1 block">
             Season (optional)
           </label>
           <div className="flex gap-2">
@@ -120,9 +120,9 @@ export function CompareView({ initial }: { initial: CompareState }) {
               onChange={(e) => setSeasonText(e.target.value)}
               aria-invalid={seasonError ? true : undefined}
               aria-describedby={seasonError ? "compare-season-err" : undefined}
-              className="w-full min-w-0 rounded-md border border-line-strong bg-bg px-3 py-2 text-sm"
+              className="t-fast h-11 w-full min-w-0 rounded-lg bg-surface px-3 text-sm placeholder:text-muted hover:bg-surface-2"
             />
-            <button type="submit" className="t-fast shrink-0 whitespace-nowrap rounded-md bg-accent px-3 py-2 text-sm font-bold text-accent-fg hover:opacity-90">
+            <button type="submit" className="press h-11 shrink-0 whitespace-nowrap rounded-full bg-accent px-5 text-sm font-bold text-accent-fg hover:bg-accent-hover">
               Apply
             </button>
           </div>
@@ -296,7 +296,7 @@ function Duel({
   const sum = aAhead + bAhead;
   const share = sum > 0 ? Math.round((aAhead / sum) * 100) : null;
   return (
-    <article className="border-t border-line pt-4">
+    <article className="rounded-xl bg-surface p-5">
       <h3 className="font-bold">{title}</h3>
       <p className="mb-3 text-sm text-muted">{note}</p>
       {total === 0 ? (
@@ -305,17 +305,17 @@ function Duel({
         </p>
       ) : (
         <>
-          <div className="flex items-baseline justify-between gap-3">
-            <p>
-              <span className="timing text-3xl font-extrabold">{aAhead}</span>
-              <span className="ml-2 text-sm text-muted">{aName}</span>
+          <div className="grid grid-cols-2 gap-3">
+            <p className="min-w-0">
+              <span className="block truncate text-sm text-muted">{aName}</span>
+              <span className="numeral mt-1 block text-4xl">{aAhead}</span>
             </p>
-            <p className="text-right">
-              <span className="mr-2 text-sm text-muted">{bName}</span>
-              <span className="timing text-3xl font-extrabold">{bAhead}</span>
+            <p className="min-w-0 text-right">
+              <span className="block truncate text-sm text-muted">{bName}</span>
+              <span className="numeral mt-1 block text-4xl">{bAhead}</span>
             </p>
           </div>
-          <div aria-hidden="true" className="mt-2 flex h-2 overflow-hidden rounded-full bg-surface-2">
+          <div aria-hidden="true" className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-surface-3">
             {share !== null && <div className="h-full bg-accent" style={{ width: `${share}%` }} />}
           </div>
           <p className="mt-2 text-sm text-muted">
@@ -342,7 +342,7 @@ function TeammateSeason({
   const heading = `${season.year}, ${season.races} ${season.races === 1 ? "race" : "races"} as team mates`;
   if (season.lap_times === null || season.lap_times.length === 0) {
     return (
-      <div className="rounded-sm border border-dashed border-line p-4">
+      <div className="rounded-xl bg-surface p-5">
         <h3 className="font-bold">{heading}</h3>
         <p className="mt-1 text-sm text-muted">{season.lap_times_reason ?? "No lap-time data for this season."}</p>
       </div>

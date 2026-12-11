@@ -95,13 +95,13 @@ describe("RaceResultsTable", () => {
 describe("PositionChange", () => {
   it("shows an up arrow with text for places gained", () => {
     render(<PositionChange change={3} />);
-    expect(screen.getByTitle("Gained 3 places")).toHaveTextContent("▲");
+    expect(screen.getByTitle("Gained 3 places").querySelector('svg[data-direction="up"]')).not.toBeNull();
     expect(screen.getByText("Gained 3 places")).toHaveClass("sr-only");
   });
 
   it("shows a down arrow for places lost and a dash for no data", () => {
     const { rerender } = render(<PositionChange change={-2} />);
-    expect(screen.getByTitle("Lost 2 places")).toHaveTextContent("▼");
+    expect(screen.getByTitle("Lost 2 places").querySelector('svg[data-direction="down"]')).not.toBeNull();
     rerender(<PositionChange change={null} />);
     expect(screen.getByTitle("No grid position")).toHaveTextContent("—");
   });

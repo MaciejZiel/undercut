@@ -97,14 +97,14 @@ export function MostWinsList({
   items: { key: string; node: React.ReactNode; wins: number }[];
 }) {
   return (
-    <section aria-label={title} className="border-t border-line pt-3">
+    <section aria-label={title}>
       <h3 className="mb-2 text-sm font-bold text-muted">{title}</h3>
       {items.length === 0 ? (
         <p className="text-muted">{orDash(null)}</p>
       ) : (
-        <ol className="divide-y divide-line">
+        <ol className="grid gap-1">
           {items.map((i) => (
-            <li key={i.key} className="flex items-center justify-between gap-3 py-2 text-base">
+            <li key={i.key} className="flex items-center justify-between gap-3 rounded-lg bg-surface px-4 py-2.5 text-base">
               {i.node}
               <span className="timing font-bold">
                 {i.wins} <span className="sr-only">wins</span>

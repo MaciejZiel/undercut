@@ -3,14 +3,17 @@ import { orDash } from "./value";
 
 export type Stat = { label: string; value: ReactNode | null; hint?: string };
 
-/** A line of figures between two hairlines: big tabular numbers, a caption under each. A null value is a dash, never 0. */
+/**
+ * A few facts read as one line: each label followed by its figure, side by side on one tile, wrapping
+ * on narrow screens. A null value is a dash, never 0.
+ */
 export function StatTiles({ stats, label = "Statistics" }: { stats: Stat[]; label?: string }) {
   return (
-    <dl aria-label={label} className="mb-10 grid grid-cols-2 gap-x-10 gap-y-6 border-b border-line pb-6 sm:grid-cols-3 lg:flex lg:flex-wrap">
+    <dl aria-label={label} className="mb-12 flex flex-wrap gap-x-8 gap-y-2 rounded-xl bg-surface px-5 py-4">
       {stats.map((s) => (
-        <div key={s.label} className="flex min-w-0 flex-col-reverse justify-end">
-          <dt className="eyebrow mt-1.5">{s.label}</dt>
-          <dd className="numeral text-[1.75rem] sm:text-3xl">{orDash(s.value, s.hint)}</dd>
+        <div key={s.label} className="flex min-w-0 items-baseline gap-2">
+          <dt className="label">{s.label}</dt>
+          <dd className="timing text-lg font-bold">{orDash(s.value, s.hint)}</dd>
         </div>
       ))}
     </dl>

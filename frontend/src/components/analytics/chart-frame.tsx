@@ -7,7 +7,7 @@ import { ErrorState } from "@/components/states/error-state";
 import { EmptyState } from "@/components/states/empty-state";
 import { AnalyticsError } from "./data";
 
-const btn = "t-fast rounded-sm border border-line px-3 py-1.5 text-sm font-semibold text-muted hover:text-fg";
+const btn = "t-fast inline-flex min-h-9 items-center rounded-full bg-surface-2 px-4 text-sm font-semibold hover:bg-surface-3 aria-pressed:bg-surface-3";
 
 /**
  * Shared chrome of every analytics chart: title, "Show as table" and "Full screen" buttons, a
@@ -20,6 +20,7 @@ export function ChartFrame({
   table,
   legend,
   controls,
+  autoHeight = false,
 }: {
   title: string;
   chart: ReactNode;
@@ -28,6 +29,8 @@ export function ChartFrame({
   source?: string;
   controls?: ReactNode;
   zoomable?: boolean;
+  /** The chart is plain markup that sizes itself (stint bars), so it gets no fixed canvas height. */
+  autoHeight?: boolean;
 }) {
   const [asTable, setAsTable] = useState(false);
   const [full, setFull] = useState(false);
@@ -51,7 +54,7 @@ export function ChartFrame({
       aria-label={title}
     >
       <figcaption className="mb-3 flex flex-wrap items-center gap-2">
-        <h3 className="mr-auto text-base font-bold">{title}</h3>
+        <h3 className="mr-auto text-base font-semibold">{title}</h3>
         {controls}
         <button type="button" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)} className={btn}>
           {asTable ? "Show as chart" : "Show as table"}
@@ -64,7 +67,7 @@ export function ChartFrame({
         <div className={full ? "min-h-0 flex-1 overflow-auto" : ""}>{table}</div>
       ) : (
         <div className={`flex min-h-0 flex-col gap-3 lg:flex-row ${full ? "flex-1" : ""}`}>
-          <div className={`min-w-0 lg:flex-1 ${full ? "h-[calc(100dvh-9rem)]" : "h-[340px] md:h-[500px]"}`}>{chart}</div>
+          <div className={`min-w-0 lg:flex-1 ${full ? "h-[calc(100dvh-9rem)] overflow-auto" : autoHeight ? "" : "h-[340px] md:h-[500px]"}`}>{chart}</div>
           {legend && <div className="lg:w-56 lg:shrink-0 lg:overflow-y-auto">{legend}</div>}
         </div>
       )}

@@ -47,7 +47,7 @@ export function TyreBadge({ compound, age }: { compound: string | null; age: num
 /** Memoised: with primitive props a row re-renders only when one of its own cells changed. */
 const ReplayRow = memo(function ReplayRow({ driver, place, gap, interval, lap, tyre, tyreAge, pitStops, inPit, retired }: RowProps) {
   return (
-    <tr data-id={driver.driver_id} className="border-b border-line bg-surface last:border-b-0" style={{ willChange: "transform" }}>
+    <tr data-id={driver.driver_id} className="bg-surface odd:bg-surface-2" style={{ willChange: "transform" }}>
       <td className="timing w-12 px-3 py-2 text-right font-bold">{place || EM_DASH}</td>
       <th scope="row" className="px-3 py-2 text-left font-bold">
         <span className="inline-flex items-center gap-2">

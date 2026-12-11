@@ -16,6 +16,7 @@ import {
   type PickableDriver,
   type RoundStateResult,
 } from "@/lib/predict/api";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { Countdown } from "./countdown";
 import { PickForm } from "./pick-form";
 
@@ -37,29 +38,35 @@ export function PredictHome() {
         const href = `/predict/${state.round.year}/${state.round.round}`;
         const open = state.status === "open";
         return (
-          <section aria-labelledby="next-h" className="border-t border-line pt-6">
-            <p className="text-sm font-bold text-muted">
-              {state.round.year} round {state.round.round}
-            </p>
-            <h2 id="next-h" className="mt-1 heading text-xl sm:text-[1.375rem]">
+          <section aria-labelledby="next-h" className="rounded-xl bg-surface p-5 sm:p-7">
+            <h2 id="next-h" className="heading text-2xl sm:text-3xl">
               {state.round.name}
             </h2>
-            <div className="mt-4">
+            <p className="mt-1 text-muted">
+              Round {state.round.round} of the {state.round.year} season
+            </p>
+            <div className="mt-6">
               {open ? (
-                <>
-                  <p className="text-sm text-muted">Predictions close in</p>
+                <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-muted">Predictions close in</span>
                   <Countdown closesAt={state.closes_at} skewMs={skewMs} onExpire={() => void client.invalidateQueries({ queryKey: predictKeys.next })} />
-                </>
+                </p>
               ) : state.status === "closed" ? (
                 <p className="font-semibold">Predictions for this round are closed.</p>
               ) : (
                 <p className="text-muted">The lock time is not known yet. Picks open once the qualifying time is published.</p>
               )}
             </div>
-            {state.my_pick && <p className="mt-3 text-sm">Your pick: {[state.my_pick.p1, state.my_pick.p2, state.my_pick.p3].map((d) => d?.code ?? d?.name ?? "—").join(" / ")}</p>}
-            <div className="mt-5 flex flex-wrap gap-3">
+            {state.my_pick && (
+              <p className="mt-3 text-sm">
+                <span className="text-muted">Your podium:</span>{" "}
+                <span className="font-semibold">{[state.my_pick.p1, state.my_pick.p2, state.my_pick.p3].map((d) => d?.code ?? d?.name ?? "—").join(" / ")}</span>
+              </p>
+            )}
+            <div className="mt-6">
               <Link href={href} className={primaryButton}>
                 {!open ? "View round" : state.my_pick ? "Edit your pick" : "Predict the podium"}
+                {open && <ArrowRightIcon className="size-4" />}
               </Link>
             </div>
           </section>
@@ -85,7 +92,7 @@ function RoundBody({ year, round }: { year: number; round: number }) {
     <QueryState query={state} skeleton={<LoadingSkeleton variant="cards" rows={1} label="Loading the round" />} errorTitle="Could not load this round">
       {(result) => (
         <div>
-          <p className="mb-4 text-lg font-bold">{result.state.round.name}</p>
+          <h2 className="mb-5 heading text-2xl">{result.state.round.name}</h2>
           <DriversGate drivers={drivers} result={result}>
             {(list) => (
               <PickForm

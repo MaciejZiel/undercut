@@ -1,3 +1,5 @@
+import { ViewTransition } from "react";
+
 type Outline = { width: number; height: number; points: number[][]; marker?: boolean };
 
 const PAD = 40;
@@ -41,9 +43,17 @@ export function carsFor(seed: string): Car[] {
 // Stroke widths as a share of the drawing's longest side, so the line keeps its weight at every size.
 const STROKE = { hero: { line: 0.0075, casing: 0.034 }, mark: { line: 0.045, casing: 0 } } as const;
 
+/** Long exposure: a bright head and a fading tail, as fractions of one lap, drawn from the tail up. */
+const TRAIL = [
+  { length: 0.09, width: 0.016, stroke: "var(--trail)", opacity: 0.4 },
+  { length: 0.04, width: 0.011, stroke: "var(--accent)", opacity: 0.8 },
+  { length: 0.012, width: 0.008, stroke: "#fff4d6", opacity: 1 },
+] as const;
+
 /**
- * The racing line of one lap, drawn from OpenF1 car positions. `hero` is a large line on a pale casing
- * (tarmac) with the start and finish line marked in yellow; `mark` is a small line for headings.
+ * The racing line of one lap, drawn from OpenF1 car positions. `hero` is a large line on a tarmac
+ * casing with the start and finish line marked; `mark` is a small line for headings.
+ * With `trail`, one car runs the lap as a long-exposure streak instead of the field of cars.
  * Without an outline nothing is drawn: no placeholder pretends to be the track.
  */
 export function TrackOutline({
@@ -54,6 +64,7 @@ export function TrackOutline({
   lapMs = null,
   speed = RACER_SPEED,
   seed = null,
+  trail = false,
 }: {
   outline: Outline;
   name: string;
@@ -64,6 +75,8 @@ export function TrackOutline({
   speed?: number;
   /** Circuit slug: gives the circuit its own field of cars running the line. Without it no car is drawn. */
   seed?: string | null;
+  /** Home page: a light streak runs the lap at the record pace instead of the cars. */
+  trail?: boolean;
 }) {
   const width = outline.width + PAD * 2;
   const height = outline.height + PAD * 2;
@@ -75,7 +88,8 @@ export function TrackOutline({
   const angle = (Math.atan2(ny - sy, nx - sx) * 180) / Math.PI;
   const side = Math.max(width, height);
   const s = STROKE[variant];
-  return (
+  const lap = Math.max(3, (lapMs ?? 88_000) / 1000 / speed);
+  const svg = (
     <svg
       role="img"
       aria-label={`Outline of ${name}`}
@@ -87,7 +101,7 @@ export function TrackOutline({
         <path
           d={path}
           fill="none"
-          stroke="color-mix(in srgb, var(--fg) 11%, transparent)"
+          stroke="var(--surface-2)"
           strokeWidth={side * s.casing}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -98,17 +112,43 @@ export function TrackOutline({
         d={path}
         pathLength={1}
         fill="none"
-        stroke="var(--fg)"
+        stroke={variant === "hero" ? "var(--line-strong)" : "var(--fg)"}
         strokeWidth={side * s.line}
         strokeLinejoin="round"
         strokeLinecap="round"
         className={variant === "hero" ? "draw" : "draw-quick"}
       />
-      {variant === "hero" && seed && (
+      {variant === "hero" && trail && (
+        // SMIL, so the streak needs no script; it starts once the line is drawn and is hidden for reduced motion.
+        <g className="racer" aria-hidden="true" opacity={0} fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <set attributeName="opacity" to={1} begin={`${LAUNCH_AFTER}s`} fill="freeze" />
+          {TRAIL.map((t) => (
+            <path
+              key={t.length}
+              d={path}
+              pathLength={1}
+              stroke={t.stroke}
+              strokeOpacity={t.opacity}
+              strokeWidth={side * t.width}
+              strokeDasharray={`${t.length} ${1 - t.length}`}
+            >
+              {/* Every layer ends at the same head point, so the tail trails behind it. */}
+              <animate
+                attributeName="stroke-dashoffset"
+                from={t.length}
+                to={t.length - 1}
+                dur={`${lap.toFixed(2)}s`}
+                begin={`${LAUNCH_AFTER}s`}
+                repeatCount="indefinite"
+              />
+            </path>
+          ))}
+        </g>
+      )}
+      {variant === "hero" && seed && !trail && (
         // SMIL, so the cars need no script; they appear once the line is drawn and are hidden for reduced motion.
         <g className="racer" aria-hidden="true">
           {carsFor(seed).map((car, index) => {
-            const lap = Math.max(3, (lapMs ?? 88_000) / 1000 / speed);
             // The line is drawn first (about 2.5 s), then the cars leave the start one after another.
             const begin = `${(LAUNCH_AFTER + index * LAUNCH_EVERY).toFixed(2)}s`;
             return (
@@ -124,9 +164,16 @@ export function TrackOutline({
       )}
       {variant === "hero" && outline.marker !== false && (
         <g transform={`translate(${sx} ${sy}) rotate(${angle + 90})`} className="appear-late">
-          <rect x={-side * 0.02} y={-side * 0.005} width={side * 0.04} height={side * 0.01} fill="var(--flag)" stroke="var(--fg)" strokeWidth={side * 0.002} />
+          <rect x={-side * 0.02} y={-side * 0.005} width={side * 0.04} height={side * 0.01} fill="var(--flag)" stroke="var(--bg)" strokeWidth={side * 0.002} />
         </g>
       )}
     </svg>
+  );
+  // The same circuit drawn on the home page and on its own page morphs from one place to the other.
+  if (variant !== "hero" || !seed) return svg;
+  return (
+    <ViewTransition name={`track-${seed}`} share="morph" default="none">
+      {svg}
+    </ViewTransition>
   );
 }

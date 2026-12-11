@@ -31,8 +31,7 @@ async function fetchProgress(kind: StandingsKind, season: number): Promise<Progr
   return data;
 }
 
-const toggleBase =
-  "t-fast rounded-sm border px-3 py-1.5 text-sm font-semibold";
+const pill = "press rounded-full px-4 py-2 text-sm font-semibold";
 
 export function PointsChart({ kind, season }: { kind: StandingsKind; season: number }) {
   const query = useQuery({
@@ -41,7 +40,7 @@ export function PointsChart({ kind, season }: { kind: StandingsKind; season: num
   });
 
   if (query.isPending) {
-    return <div className="skeleton h-[22rem] w-full rounded-sm" role="status" aria-label="Loading chart" />;
+    return <div className="skeleton h-[22rem] w-full" role="status" aria-label="Loading chart" />;
   }
   if (query.isError) {
     return (
@@ -74,14 +73,14 @@ function ChartPanel({ data, kind, season }: { data: Progress; kind: StandingsKin
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Chart metric" className="flex gap-1">
+        <div role="group" aria-label="Chart metric" className="inline-flex rounded-full bg-surface p-1">
           {(["points", "position"] as const).map((m) => (
             <button
               key={m}
               type="button"
               aria-pressed={metric === m}
               onClick={() => setMetric(m)}
-              className={`${toggleBase} ${metric === m ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:text-fg"}`}
+              className={`${pill} ${metric === m ? "bg-surface-3 text-fg" : "text-muted hover:text-fg"}`}
             >
               {m === "points" ? "Points" : "Position"}
             </button>
@@ -91,14 +90,14 @@ function ChartPanel({ data, kind, season }: { data: Progress; kind: StandingsKin
           type="button"
           aria-pressed={asTable}
           onClick={() => setAsTable((v) => !v)}
-          className={`${toggleBase} ml-auto border-line hover:text-accent`}
+          className={`${pill} ml-auto bg-surface-2 hover:bg-surface-3`}
         >
           {asTable ? "Show as chart" : "Show as table"}
         </button>
       </div>
 
       <fieldset className="mb-4">
-        <legend className="mb-2 text-sm font-bold text-muted">
+        <legend className="label mb-2">
           Showing {selected.length} of {data.series.length}
         </legend>
         <ul className="flex flex-wrap gap-2">
@@ -110,7 +109,7 @@ function ChartPanel({ data, kind, season }: { data: Progress; kind: StandingsKin
                   type="button"
                   aria-pressed={on}
                   onClick={() => setSelected((cur) => toggleSelection(data, cur, s.entity.slug))}
-                  className={`${toggleBase} inline-flex items-center gap-2 ${on ? "border-line bg-surface text-fg" : "border-transparent bg-surface-2 text-muted hover:text-fg"}`}
+                  className={`press inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${on ? "bg-surface-3 text-fg" : "bg-surface text-muted hover:text-fg"}`}
                 >
                   <ChipMark color={on ? lineLook(data, index, readChartTokens()) : null} />
                   {s.entity.code ?? s.entity.name}
@@ -124,7 +123,7 @@ function ChartPanel({ data, kind, season }: { data: Progress; kind: StandingsKin
           <button
             type="button"
             onClick={() => setSelected(defaultSelection(data))}
-            className="t-fast mt-2 text-sm font-semibold text-muted hover:text-fg"
+            className="press mt-3 rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold hover:bg-surface-3"
           >
             Reset to top 5
           </button>

@@ -14,8 +14,8 @@ describe("theme toggle", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it("switches from the system theme and persists the choice", () => {
-    mockSystem(true);
+  it("switches from the dark default and persists the choice", () => {
+    mockSystem(false);
     render(<ThemeToggle />);
     fireEvent.click(screen.getByRole("button", { name: /theme/i }));
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
@@ -31,7 +31,7 @@ describe("theme toggle", () => {
     });
     render(<ThemeToggle />);
     fireEvent.click(screen.getByRole("button", { name: /theme/i }));
-    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
   });
 
   it("init script applies a stored theme and ignores garbage", () => {

@@ -64,10 +64,10 @@ function HistoryBody() {
 function HistoryTr({ row }: { row: HistoryRow }) {
   const { round, pick, result, points } = row;
   return (
-    <tr className="border-b border-line last:border-b-0 align-top">
+    <tr className="align-top">
       <td className="px-3 py-2.5">
         {round ? (
-          <Link href={`/predict/${round.year}/${round.round}`} className="font-semibold text-accent underline">
+          <Link href={`/predict/${round.year}/${round.round}`} className="font-semibold underline decoration-transparent decoration-2 underline-offset-4 hover:text-accent hover:decoration-accent">
             {round.year} {round.name}
           </Link>
         ) : (

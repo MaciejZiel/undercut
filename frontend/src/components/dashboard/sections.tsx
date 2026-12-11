@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { connection } from "next/server";
 import { EmptyState } from "@/components/states/empty-state";
 import { ErrorState } from "@/components/states/error-state";
-import { getCircuit, getRoundResults, type RaceResults } from "@/lib/api/queries";
+import { getCircuit, getRoundResults, getSeasons, type RaceResults } from "@/lib/api/queries";
 import { getDashboard } from "./data";
 import { NextRaceCard } from "./next-race-card";
 import { PodiumCards } from "./podium-cards";
+import { SeasonOverCard } from "./season-over-card";
 import { ThisDayCard } from "./this-day-card";
 import { StandingsSwitch } from "./standings-switch";
 import { TopFive } from "./top-five";
@@ -25,8 +26,25 @@ export async function NextRaceSection() {
   // Depends on the current time and on live data: render per request, not at build time.
   await connection();
   return guarded("Could not load the race schedule", async () => {
-    const { next_race: next } = await getDashboard();
+    const { next_race: next, last_race: last, driver_standings: drivers, constructor_standings: constructors } = await getDashboard();
     if (!next || next.round == null) {
+      // Off season: the champion stands where the next race would.
+      if (last && drivers.entries.length > 0 && drivers.season === last.year) {
+        const [finaleCircuit, seasons] = await Promise.all([
+          getCircuit(last.circuit.slug).catch(() => null),
+          getSeasons(1).catch(() => null),
+        ]);
+        const newest = seasons?.results[0];
+        return (
+          <SeasonOverCard
+            drivers={drivers}
+            constructors={constructors}
+            finale={{ name: last.name, circuit: last.circuit }}
+            finaleCircuit={finaleCircuit}
+            nextSeason={newest && newest.year > last.year && newest.rounds_count > 0 ? { year: newest.year, rounds: newest.rounds_count } : null}
+          />
+        );
+      }
       return (
         <EmptyState
           title="No upcoming race"
@@ -94,11 +112,11 @@ export async function ChampionshipSection() {
     return (
       <section aria-labelledby="championship-h">
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id="championship-h" className="heading text-[1.5rem] sm:text-[1.625rem]">
+          <h2 id="championship-h" className="heading text-[1.125rem] sm:text-[1.5rem]">
             Championship{drivers.season ? ` ${drivers.season}` : ""}
           </h2>
-          <Link href="/standings/drivers" className="eyebrow whitespace-nowrap hover:text-accent">
-            Full standings →
+          <Link href="/standings/drivers" className="label whitespace-nowrap underline-offset-4 hover:underline pt-1 hover:text-fg">
+            Full standings
           </Link>
         </div>
         <StandingsSwitch

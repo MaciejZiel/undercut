@@ -8,6 +8,7 @@ import { LoadingSkeleton } from "@/components/states/loading-skeleton";
 import { ErrorState } from "@/components/states/error-state";
 import { useAuth } from "@/lib/auth/auth-context";
 import { loginHref } from "@/lib/auth/redirect";
+import { primaryButton, secondaryButton } from "./form-parts";
 
 /**
  * Gate for per-user screens. Anonymous visitors are sent to /login with the current
@@ -38,11 +39,11 @@ export function RequireAuth({
     return (
       <div>
         <EmptyState title={explain.title} description={explain.description} />
-        <div className="flex flex-wrap gap-4 text-sm font-bold">
-          <Link href={loginHref(pathname)} className="text-accent underline underline-offset-4 hover:no-underline">
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href={loginHref(pathname)} className={primaryButton}>
             Sign in
           </Link>
-          <Link href="/register" className="text-accent underline underline-offset-4 hover:no-underline">
+          <Link href="/register" className={secondaryButton}>
             Create an account
           </Link>
         </div>

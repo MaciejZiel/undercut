@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { CloseIcon } from "@/components/ui/icons";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -42,7 +43,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-bg p-5 shadow-xl outline-none"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-bg p-6 shadow-xl outline-none"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.stopPropagation();
@@ -67,8 +68,8 @@ export function Modal({
           <h2 id={titleId} className="heading text-xl sm:text-[1.375rem]">
             {title}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close dialog" className="t-fast -mr-1 rounded-sm px-2 py-1 text-muted hover:bg-surface-2 hover:text-fg">
-            <span aria-hidden="true">×</span>
+          <button type="button" onClick={onClose} aria-label="Close dialog" className="t-fast -mr-1 grid size-9 place-items-center rounded-full text-xl leading-none text-muted hover:bg-surface-2 hover:text-fg">
+            <CloseIcon />
           </button>
         </div>
         {children}

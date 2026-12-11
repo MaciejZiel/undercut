@@ -21,7 +21,7 @@ const DATA = [
   { item: "Predictions and league membership", why: "Running the prediction game and scoring it." },
 ] as const;
 
-const link = "font-semibold text-accent underline underline-offset-4 hover:no-underline";
+const link = "t-fast font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent";
 const h2 = "heading mb-3 text-xl sm:text-[1.375rem]";
 
 export default function PrivacyPage() {
@@ -30,10 +30,9 @@ export default function PrivacyPage() {
       <PageHeader
         title="Privacy policy"
         description="Plain language: what we keep, why, and how you stay in control."
-        breadcrumbs={[{ label: "Privacy" }]}
       />
       <div className="flex max-w-3xl flex-col gap-10">
-        <p role="note" className="rounded-sm border border-accent bg-accent-soft p-4 font-semibold">
+        <p role="note" className="rounded-xl bg-accent-soft px-5 py-4 font-semibold">
           This policy is a template and still has to be reviewed by the site owner before it is relied upon.
         </p>
 

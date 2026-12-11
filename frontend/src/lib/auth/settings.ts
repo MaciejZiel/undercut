@@ -25,17 +25,13 @@ export function browserTimeZone(): string | null {
   }
 }
 
-/** Applies the saved theme to the page: light/dark are stored, "system" clears the override. */
+/** Applies the saved theme to the page and stores it; "system" follows the operating system's light or dark. */
 export function applyThemeChoice(choice: ThemeChoice): void {
   const root = document.documentElement;
+  const system = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  root.setAttribute("data-theme", choice === "system" ? system : choice);
   try {
-    if (choice === "system") {
-      root.removeAttribute("data-theme");
-      window.localStorage.removeItem(THEME_STORAGE_KEY);
-    } else {
-      root.setAttribute("data-theme", choice);
-      window.localStorage.setItem(THEME_STORAGE_KEY, choice);
-    }
+    window.localStorage.setItem(THEME_STORAGE_KEY, choice);
   } catch {
     // Storage can be blocked; the attribute still applies for this page.
   }

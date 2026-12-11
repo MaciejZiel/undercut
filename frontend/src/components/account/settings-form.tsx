@@ -17,7 +17,7 @@ export function SettingsScreen() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <ProfileForm user={user} />
-      <div className="space-y-8">
+      <div className="space-y-10">
         <GoogleSection />
         <ExportSection />
         <DeleteSection user={user} />
@@ -95,7 +95,7 @@ function ProfileForm({ user }: { user: User }) {
           ))}
         </select>
         {detected && detected !== timezone && (
-          <button type="button" onClick={() => setTimezone(detected)} disabled={locked} className="mt-1 text-sm text-accent underline">
+          <button type="button" onClick={() => setTimezone(detected)} disabled={locked} className="mt-2 rounded-full bg-surface-2 px-3 py-1.5 text-sm font-semibold hover:bg-surface-3">
             Use my browser time zone ({detected})
           </button>
         )}
@@ -103,10 +103,13 @@ function ProfileForm({ user }: { user: User }) {
       </div>
       <fieldset>
         <legend className="mb-1 text-sm font-semibold">Theme</legend>
-        <div className="flex flex-wrap gap-4">
+        <div className="inline-flex gap-1 rounded-full bg-surface p-1">
           {(["system", "light", "dark"] as const).map((t) => (
-            <label key={t} className="flex items-center gap-2 text-sm capitalize">
-              <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} disabled={locked} />
+            <label
+              key={t}
+              className="t-fast cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold capitalize text-muted hover:text-fg has-checked:bg-surface-3 has-checked:text-fg has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-3 has-focus-visible:outline-[var(--focus)]"
+            >
+              <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} disabled={locked} className="sr-only" />
               {t}
             </label>
           ))}
@@ -115,7 +118,7 @@ function ProfileForm({ user }: { user: User }) {
       <fieldset>
         <legend className="mb-1 text-sm font-semibold">E-mail preferences</legend>
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" checked={emailPref} onChange={(e) => setEmailPref(e.target.checked)} disabled={locked} className="mt-1" />
+          <input type="checkbox" checked={emailPref} onChange={(e) => setEmailPref(e.target.checked)} disabled={locked} className="mt-0.5 size-4 accent-[var(--accent)]" />
           <span>
             Send me a message after each race with my points.
           </span>
@@ -146,7 +149,7 @@ function ExportSection() {
   }
 
   return (
-    <section aria-labelledby="export-h" className="border-t border-line pt-6">
+    <section aria-labelledby="export-h">
       <h2 id="export-h" className="mb-1 heading text-xl sm:text-[1.375rem]">
         Your data
       </h2>
@@ -186,11 +189,11 @@ function DeleteSection({ user }: { user: User }) {
   }
 
   return (
-    <section aria-labelledby="delete-h" className="rounded-sm border border-danger bg-surface p-5">
+    <section aria-labelledby="delete-h" className="rounded-xl bg-danger/10 p-5">
       <h2 id="delete-h" className="mb-1 heading text-xl sm:text-[1.375rem] text-danger">
         Delete account
       </h2>
-      <p className="mb-3 text-sm text-muted">Permanently removes your profile, favourites and predictions. This cannot be undone.</p>
+      <p className="mb-4 text-sm text-muted">Permanently removes your profile, favourites and predictions. This cannot be undone.</p>
       <button type="button" onClick={() => setOpen(true)} disabled={user.is_demo} className={dangerButton}>
         Delete my account
       </button>
@@ -227,7 +230,7 @@ function GoogleSection() {
   const justLinked = params.get("google") === "linked" && linked;
 
   return (
-    <section aria-labelledby="google-h" className="border-t border-line pt-6">
+    <section aria-labelledby="google-h">
       <h2 id="google-h" className="mb-1 heading text-xl sm:text-[1.375rem]">
         Google login
       </h2>

@@ -39,7 +39,7 @@ function CompoundLegend() {
           <li key={c} className="inline-flex items-center gap-2 text-sm font-semibold">
             <span
               aria-hidden="true"
-              className="grid size-6 place-items-center rounded border border-line text-sm font-extrabold"
+              className="grid size-6 place-items-center rounded-md text-sm font-extrabold"
               style={{ backgroundColor: s.bg, color: s.fg }}
             >
               {c === "INTERMEDIATE" ? "I" : c[0]}
@@ -58,6 +58,7 @@ function StintsPanel({ data }: { data: Stints }) {
     <ChartFrame
       title={title}
       zoomable={false}
+      autoHeight
       legend={<CompoundLegend />}
       chart={<StintBars data={data} />}
       table={<StintsTable data={data} />}
@@ -70,19 +71,19 @@ export function StintBars({ data }: { data: Stints }) {
   const total = totalLaps(data);
   const rows = stintRows(data);
   return (
-    <div className="h-full overflow-auto" role="list" aria-label="Tyre stints by driver, in finishing order">
+    <div role="list" aria-label="Tyre stints by driver, in finishing order">
       {rows.map((d) => (
         <div key={d.code} role="listitem" className="mb-1.5 flex items-center gap-2">
           <span className="w-12 shrink-0 text-sm font-bold">{d.code}</span>
-          <div className="relative h-7 flex-1 rounded bg-surface-2">
+          <div className="relative h-7 flex-1 rounded-md bg-surface">
             {stintSegments(d.stints, total).map((s) => {
               const st = compoundStyle(s.compound);
               return (
                 <span
                   key={s.stint}
                   title={`${st.label}, laps ${s.lapStart} to ${s.lapEnd} (${s.laps})`}
-                  className="absolute inset-y-0 flex items-center justify-center overflow-hidden whitespace-nowrap rounded-sm border border-bg text-sm font-extrabold"
-                  style={{ left: `${s.left}%`, width: `${s.width}%`, backgroundColor: st.bg, color: st.fg }}
+                  className="absolute inset-y-0 flex items-center justify-center overflow-hidden whitespace-nowrap rounded-md text-sm font-extrabold"
+                  style={{ left: `${s.left}%`, width: `max(2px, calc(${s.width}% - 2px))`, backgroundColor: st.bg, color: st.fg }}
                 >
                   {s.letter}
                   <span className="timing ml-1 font-semibold opacity-80">{s.laps}</span>

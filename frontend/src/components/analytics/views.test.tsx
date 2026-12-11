@@ -85,7 +85,9 @@ describe("analytics views", () => {
 
   it("names the pit stop ranking method", async () => {
     renderPanel("pits");
-    expect(await screen.findByText("S → H")).toBeInTheDocument();
+    expect(
+      await screen.findByText((_, el) => el?.tagName === "SPAN" && el.textContent?.replace(/\s+/g, " ").trim() === "S to H"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("table", { name: /by pit lane duration/ })).toBeInTheDocument();
   });
 

@@ -13,6 +13,7 @@ import { getCircuit } from "@/lib/api/queries";
 import { formatDate, formatInteger, formatLapTime, formatLength } from "@/lib/format";
 import { isSlug } from "@/lib/url";
 import { orDash } from "@/components/ui/value";
+import { ArrowUpRightIcon } from "@/components/ui/icons";
 
 export async function generateMetadata({ params }: PageProps<"/circuits/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -47,15 +48,16 @@ function OsmMap({ lat, lng, name }: { lat: number; lng: number; name: string }) 
         title={`Map of ${name}`}
         src={src}
         referrerPolicy="no-referrer"
-        className="h-72 w-full rounded-lg bg-surface-2"
+        className="osm-map h-72 w-full rounded-xl bg-surface-2"
       />
       <p className="mt-2 text-sm text-muted">
         <a
-          className="underline underline-offset-4 hover:text-accent"
+          className="inline-flex items-center gap-1 font-semibold text-fg underline underline-offset-4 hover:text-accent"
           href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}`}
           rel="noopener noreferrer"
         >
           View larger map
+          <ArrowUpRightIcon className="size-3.5" />
         </a>{" "}
         (OpenStreetMap contributors)
       </p>
@@ -75,60 +77,54 @@ async function CircuitDetail({ params }: { params: PageProps<"/circuits/[slug]">
       <EntityHeader
         title={c.name}
         breadcrumbs={[{ label: "Circuits", href: "/circuits" }, { label: c.name }]}
-        subtitle={<Nationality value={c.country} />}
-      >
-        {c.locality && <p className="mt-3 text-muted">{c.locality}</p>}
-      </EntityHeader>
+        subtitle={
+          <>
+            <Nationality value={c.country} />
+            {c.locality && <span>{c.locality}</span>}
+          </>
+        }
+      />
       <div className="mb-12 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {c.outline && (
           <figure className="m-0">
-            <TrackOutline outline={c.outline} name={c.name} lapMs={c.lap_record_ms} seed={c.slug} className="mx-auto w-full max-h-[28rem]" />
+            <TrackOutline outline={c.outline} name={c.name} lapMs={c.lap_record_ms} seed={c.slug} className="mx-auto max-h-72 w-full sm:max-h-[28rem]" />
           </figure>
         )}
         {!c.outline && (
-          <figure className="m-0 flex min-h-56 flex-col items-center justify-center border border-dashed border-line-strong p-6 text-center">
+          <figure className="m-0 flex min-h-56 flex-col items-center justify-center rounded-xl bg-surface p-6 text-center">
             <p className="display text-5xl text-ghost sm:text-7xl">{c.country}</p>
-            <figcaption className="eyebrow mt-3">
+            <figcaption className="label mt-3">
               No track outline for this circuit. Free map data exists only for the layouts used since 2023 and a few older ones.
             </figcaption>
           </figure>
         )}
-        <dl aria-label={`${c.name} facts`} className="self-center border-t border-line">
-          <div className="border-b border-line py-4">
-            <dt className="label">Lap record</dt>
-            <dd className="mt-1">
-              {lapRecord ? (
-                <>
-                  <span className="numeral block text-5xl">{lapRecord}</span>
-                  {(c.lap_record_driver || c.lap_record_year) && (
-                    <span className="mt-1 block text-muted">
-                      {[c.lap_record_driver, c.lap_record_year].filter(Boolean).join(", ")}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span className="text-muted">No lap record in our data</span>
-              )}
-            </dd>
+        <div className="grid content-center gap-1 self-center rounded-xl bg-surface p-2">
+          <div className="px-4 pb-4 pt-3">
+            <p className="label">Lap record</p>
+            {lapRecord ? (
+              <>
+                <p className="numeral mt-2 text-5xl">{lapRecord}</p>
+                {(c.lap_record_driver || c.lap_record_year) && (
+                  <p className="mt-2 text-muted">{[c.lap_record_driver, c.lap_record_year].filter(Boolean).join(", ")}</p>
+                )}
+              </>
+            ) : (
+              <p className="mt-1 text-muted">No lap record in our data</p>
+            )}
           </div>
-          <div className="grid grid-cols-2 gap-x-8">
-            <div className="border-b border-line py-4">
-              <dt className="label">Lap length</dt>
-              <dd className="numeral mt-1 text-4xl">
-                
-                {orDash(formatLength(c.length_m))}
-              </dd>
-            </div>
-            <div className="border-b border-line py-4">
-              <dt className="label">Grands Prix</dt>
-              <dd className="numeral mt-1 text-4xl">{orDash(formatInteger(c.gp_count))}</dd>
-            </div>
-          </div>
-          <div className="border-b border-line py-4">
-            <dt className="label">Last Grand Prix</dt>
-            <dd className="mt-1 text-xl font-semibold">{orDash(formatDate(c.last_gp_date))}</dd>
-          </div>
-        </dl>
+          <dl aria-label={`${c.name} facts`} className="grid gap-1">
+            {[
+              { label: "Lap length", value: formatLength(c.length_m) },
+              { label: "Grands Prix", value: formatInteger(c.gp_count) },
+              { label: "Last Grand Prix", value: formatDate(c.last_gp_date) },
+            ].map((f) => (
+              <div key={f.label} className="flex items-baseline justify-between gap-4 rounded-lg px-4 py-2.5 odd:bg-surface-2">
+                <dt className="text-muted">{f.label}</dt>
+                <dd className="timing text-right font-bold">{orDash(f.value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
       {c.lat != null && c.lng != null && <OsmMap lat={c.lat} lng={c.lng} name={c.name} />}
       <section aria-labelledby="records-h" className="mb-10">

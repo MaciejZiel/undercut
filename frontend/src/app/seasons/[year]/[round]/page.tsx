@@ -21,6 +21,9 @@ import { AnalyticsPanel, type AnalyticsViewKey } from "@/components/analytics/an
 import { pickView, viewHref, visibleViews } from "@/components/analytics/round-views";
 import { ReplayPanel } from "@/components/replay/replay-panel";
 import { first, parseIntParam } from "@/lib/url";
+import { ArrowRightIcon } from "@/components/ui/icons";
+
+const roundPill = "t-fast inline-flex min-h-9 max-w-full items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold hover:bg-surface-3";
 
 type Props = PageProps<"/seasons/[year]/[round]">;
 
@@ -100,7 +103,7 @@ async function RoundDetail({ params, searchParams }: Props) {
             {round.year} {round.name}
           </h1>
           {circuit?.outline && (
-            <TrackOutline outline={circuit.outline} name={round.circuit.name} variant="mark" className="mt-1 w-16 shrink-0 sm:w-28" />
+            <TrackOutline outline={circuit.outline} name={round.circuit.name} variant="mark" className="mt-1 max-h-24 w-16 shrink-0 sm:w-28" />
           )}
         </div>
         <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
@@ -112,17 +115,23 @@ async function RoundDetail({ params, searchParams }: Props) {
           {round.scheduled_laps != null && <span className="timing">{round.scheduled_laps} laps</span>}
           {round.is_cancelled && <Badge tone="danger">Cancelled</Badge>}
         </p>
-        <nav aria-label="Rounds" className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm font-bold">
+        <nav aria-label="Rounds" className="mt-5 flex flex-wrap gap-2">
           {round.previous_round && (
-            <Link href={roundHref(round.previous_round.year, round.previous_round.round)} className="text-accent underline-offset-4 hover:underline">
-              <span aria-hidden="true">&larr; </span>
-              Previous: {round.previous_round.name}
+            <Link href={roundHref(round.previous_round.year, round.previous_round.round)} className={roundPill}>
+              <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 rotate-180 text-muted" />
+              <span className="truncate">
+                <span className="text-muted">Previous: </span>
+                {round.previous_round.name}
+              </span>
             </Link>
           )}
           {round.next_round && (
-            <Link href={roundHref(round.next_round.year, round.next_round.round)} className="text-accent underline-offset-4 hover:underline">
-              Next: {round.next_round.name}
-              <span aria-hidden="true"> &rarr;</span>
+            <Link href={roundHref(round.next_round.year, round.next_round.round)} className={roundPill}>
+              <span className="truncate">
+                <span className="text-muted">Next: </span>
+                {round.next_round.name}
+              </span>
+              <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted" />
             </Link>
           )}
         </nav>
@@ -133,7 +142,7 @@ async function RoundDetail({ params, searchParams }: Props) {
       )}
 
       {tabs.length > 0 && (
-        <nav aria-label="Sessions" className="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
+        <nav aria-label="Sessions" className="mb-3 flex w-fit max-w-full flex-wrap gap-1 rounded-[1.375rem] bg-surface p-1">
           {tabs.map((t) => {
             const current = t.key === active?.key;
             return (
@@ -141,8 +150,8 @@ async function RoundDetail({ params, searchParams }: Props) {
                 key={t.key}
                 href={viewHref(base, { session: t.key === defaultTab?.key ? null : t.key, view })}
                 aria-current={current ? "page" : undefined}
-                className={`t-fast -mb-px whitespace-nowrap border-b-[3px] px-4 py-3 text-[0.9375rem] font-bold ${
-                  current ? "border-accent text-accent" : "border-transparent text-muted hover:text-accent"
+                className={`t-fast whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
+                  current ? "bg-surface-3 text-fg" : "text-muted hover:text-fg"
                 }`}
               >
                 {t.label}
@@ -152,14 +161,14 @@ async function RoundDetail({ params, searchParams }: Props) {
         </nav>
       )}
       {views.length > 1 && (
-        <nav aria-label="Views" className="mb-6 flex gap-5 overflow-x-auto overflow-y-hidden">
+        <nav aria-label="Views" className="mb-8 flex w-fit max-w-full flex-wrap gap-1">
           {views.map((v) => (
             <Link
               key={v.key}
               href={viewHref(base, { session: active && active.key !== defaultTab?.key ? active.key : null, view: v.key })}
               aria-current={v.key === view ? "page" : undefined}
-              className={`t-fast -mb-px whitespace-nowrap border-b-2 py-1.5 text-sm font-bold ${
-                v.key === view ? "border-fg text-fg" : "border-transparent text-muted hover:text-fg"
+              className={`t-fast whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold ${
+                v.key === view ? "bg-surface-2 text-fg" : "text-muted hover:bg-surface hover:text-fg"
               }`}
             >
               {v.label}

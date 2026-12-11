@@ -17,14 +17,14 @@ export function LoadingSkeleton({
     <div role="status" aria-live="polite" aria-busy="true" data-variant={variant}>
       <span className="sr-only">{label}…</span>
       {variant === "table" && (
-        <div className="overflow-hidden rounded-md bg-surface" aria-hidden="true">
-          <div className="flex gap-4 border-b border-line px-4 py-3">
+        <div className="grid gap-1" aria-hidden="true">
+          <div className="flex gap-4 px-4 py-3">
             <div className="skeleton h-3 w-8" />
             <div className="skeleton h-3 w-32" />
             <div className="skeleton ml-auto h-3 w-12" />
           </div>
           {Array.from({ length: rows }, (_, i) => (
-            <div key={i} className="flex items-center gap-4 border-b border-line px-4 py-3 last:border-b-0">
+            <div key={i} className="flex items-center gap-4 px-4 py-3">
               <div className="skeleton h-4 w-8" />
               <div className="skeleton h-4 w-40 max-w-[50%]" />
               <div className="skeleton ml-auto h-4 w-14" />

@@ -50,13 +50,11 @@ describe("SeasonMatrix", () => {
     expect(within(max).getByText("Max V, Bahrain Grand Prix: Win, position 1")).toBeInTheDocument();
     expect(within(max).getByText("Max V, Australian Grand Prix: Did not finish")).toBeInTheDocument();
     expect(within(max).getByText("DNF")).toBeInTheDocument();
-    expect(max.textContent).toContain("★");
-    expect(max.textContent).toContain("▲");
-    expect(max.textContent).toContain("✕");
+    const marks = (row: HTMLElement) => [...row.querySelectorAll("svg[data-mark]")].map((m) => m.getAttribute("data-mark"));
+    expect(marks(max)).toEqual(["win", "podium", "dnf"]);
     const sub = within(table).getByRole("row", { name: /Sub Driver/ });
     expect(within(sub).getByText("Sub Driver, Bahrain Grand Prix: Did not take part")).toBeInTheDocument();
-    expect(sub.textContent).toContain("●");
-    expect(sub.textContent).toContain("○");
+    expect(marks(sub)).toEqual(["points", "no_points"]);
   });
 
   it("has a sticky first column and a scrolling container of its own", () => {

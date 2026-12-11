@@ -95,7 +95,7 @@ function Filters({
     staleTime: 10 * 60_000,
   });
   return (
-    <div className="mb-4 flex flex-wrap gap-4">
+    <div className="mb-6 flex flex-wrap gap-3">
       <div>
         <label htmlFor="lb-season" className="mb-1 block text-sm font-semibold">
           Season
@@ -139,7 +139,7 @@ function Table({ data, offset, onOffset, ownId }: { data: Leaderboard; offset: n
       <DataTable caption="Prediction leaderboard" minWidth="36rem">
         <thead>
           <tr>
-            <Th align="right">Rank</Th>
+            <Th align="right" className="w-16">Rank</Th>
             <Th>Player</Th>
             <Th align="right">Points</Th>
             <Th align="right">Exact hits</Th>
@@ -153,7 +153,7 @@ function Table({ data, offset, onOffset, ownId }: { data: Leaderboard; offset: n
           ))}
         </tbody>
       </DataTable>
-      <div className="mt-3 flex items-center justify-between gap-3 text-sm text-muted">
+      <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
         <span>
           {offset + 1} to {offset + data.results.length} of {data.count}
         </span>
@@ -170,9 +170,9 @@ function Table({ data, offset, onOffset, ownId }: { data: Leaderboard; offset: n
         <div
           data-testid="pinned-own-row"
           role="status"
-          className="sticky bottom-[4.5rem] z-10 mt-3 flex items-center gap-4 rounded-sm border border-accent bg-surface px-4 py-3 text-sm shadow-lg md:bottom-3"
+          className="sticky bottom-[4.75rem] z-10 mt-3 flex items-center gap-4 rounded-xl bg-surface-3 px-4 py-3 text-sm shadow-lg md:bottom-3"
         >
-          <span className="timing font-extrabold">#{own.rank}</span>
+          <span className="numeral text-base">#{own.rank}</span>
           <span className="font-semibold">You ({own.name})</span>
           <span className="timing ml-auto font-bold">{own.points} pts</span>
         </div>
@@ -183,7 +183,7 @@ function Table({ data, offset, onOffset, ownId }: { data: Leaderboard; offset: n
 
 function Row({ row, mine, rowRef }: { row: LeaderboardRow; mine: boolean; rowRef?: React.Ref<HTMLTableRowElement> }) {
   return (
-    <tr ref={rowRef} aria-current={mine ? "true" : undefined} className={`border-b border-line last:border-b-0 ${mine ? "bg-accent-soft" : ""}`}>
+    <tr ref={rowRef} aria-current={mine ? "true" : undefined} className={mine ? "[&>td]:bg-accent-soft" : undefined}>
       <td className="timing px-3 py-2.5 text-right font-bold">{row.rank}</td>
       <td className="px-3 py-2.5 font-semibold">
         {row.name}

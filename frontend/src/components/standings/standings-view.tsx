@@ -53,14 +53,14 @@ async function StandingsContent({ kind, searchParams }: { kind: StandingsKind; s
 
   const tabs = (
     <nav aria-label="Championship" className="mb-6 overflow-x-auto overflow-y-hidden">
-      <ul className="flex gap-1 border-b border-line">
+      <ul className="inline-flex gap-1 rounded-full bg-surface p-1">
         {(["drivers", "constructors"] as const).map((k) => (
           <li key={k}>
             <Link
               href={buildHref(COPY[k].path, { season, after_round: afterRound })}
               aria-current={k === kind ? "page" : undefined}
-              className={`t-fast block whitespace-nowrap border-b-[3px] px-3.5 py-2.5 text-sm font-bold ${
-                k === kind ? "border-accent text-accent" : "border-transparent text-muted hover:text-accent"
+              className={`t-fast block whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
+                k === kind ? "bg-surface-3 text-fg" : "text-muted hover:text-fg"
               }`}
             >
               {k === "drivers" ? "Drivers" : "Constructors"}

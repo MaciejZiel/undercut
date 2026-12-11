@@ -14,14 +14,14 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <section className="border-t border-line py-6">
+    <section className="rounded-xl bg-surface p-6">
       {icon && <div className="mb-3 text-muted">{icon}</div>}
       <h2 className="heading text-lg">{title}</h2>
       {description && <p className="mt-1 max-w-xl text-muted">{description}</p>}
       {action && (
         <Link
           href={action.href}
-          className="t-fast mt-3 inline-block text-sm font-bold text-accent underline underline-offset-4 hover:no-underline"
+          className="press mt-4 inline-flex min-h-10 items-center rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold hover:bg-surface-3"
         >
           {action.label}
         </Link>

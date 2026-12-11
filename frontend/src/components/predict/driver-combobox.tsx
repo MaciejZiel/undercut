@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 import type { PickableDriver } from "@/lib/predict/api";
+import { inputClass } from "@/components/account/form-parts";
 
 function fold(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -155,7 +156,7 @@ export function DriverCombobox({
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        className={`w-full rounded-sm border bg-surface px-3 py-2 text-sm disabled:opacity-60 ${error ? "border-danger" : "border-line"}`}
+        className={error ? inputClass.replace("border-transparent", "border-danger") : inputClass}
       />
       {open && (
         <ul
@@ -164,7 +165,7 @@ export function DriverCombobox({
           aria-label={label}
           // mousedown must not blur the input before the click registers
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-bg py-1 shadow-lg"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl bg-surface-2 p-1 shadow-lg"
         >
           {shown.length === 0 && <li className="px-3 py-2 text-sm text-muted">No driver matches.</li>}
           {shown.map((d, i) => {
@@ -178,14 +179,14 @@ export function DriverCombobox({
                 aria-disabled={off || undefined}
                 onClick={() => choose(d)}
                 onMouseMove={() => !off && setActive(i)}
-                className={`flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm ${i === active ? "bg-accent-soft" : ""} ${off ? "cursor-not-allowed text-muted" : ""}`}
+                className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm ${i === active ? "bg-surface-3" : ""} ${off ? "cursor-not-allowed text-muted" : ""} ${!off && d.id === value ? "font-semibold text-accent" : ""}`}
               >
                 <span>
                   {d.name}
                   {d.code && <span className="timing ml-2 text-sm text-muted">{d.code}</span>}
                 </span>
                 {off && <span className="text-sm">already on the podium</span>}
-                {!off && d.id === value && <span aria-hidden="true">✓</span>}
+                {!off && d.id === value && <span className="text-sm">picked</span>}
               </li>
             );
           })}

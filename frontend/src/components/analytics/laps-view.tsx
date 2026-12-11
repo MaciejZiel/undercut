@@ -21,7 +21,7 @@ import { AnalyticsChart, ChartFrame, RequestState } from "./chart-frame";
 import { useAnalytics } from "./hooks";
 import { buildLapsOption } from "./options";
 
-const chip = "t-fast inline-flex items-center gap-2 rounded-sm border px-2.5 py-1 text-sm font-semibold";
+const chip = "t-fast inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-sm font-semibold";
 
 export function LapsView({ refs }: { refs: AnalyticsRef }) {
   // The driver list (and who finished on top) comes from the positions request, shared with the Positions view.
@@ -50,7 +50,7 @@ function LapsPanel({ refs, positions }: { refs: AnalyticsRef; positions: Positio
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="mb-2 text-sm font-bold text-muted">
+        <legend className="mb-2 text-sm font-semibold text-muted">
           Drivers ({codes.length} of {positions.drivers.length})
         </legend>
         <ul className="flex flex-wrap gap-1.5">
@@ -63,11 +63,11 @@ function LapsPanel({ refs, positions }: { refs: AnalyticsRef; positions: Positio
                   aria-pressed={on}
                   title={d.full_name}
                   onClick={() => toggle(d.code)}
-                  className={`${chip} ${on ? "border-line bg-surface text-fg" : "border-transparent bg-surface-2 text-muted"}`}
+                  className={`${chip} ${on ? "bg-surface-3 text-fg" : "bg-surface text-muted hover:text-fg"}`}
                 >
                   <span
                     aria-hidden="true"
-                    className="inline-block h-3.5 w-[3px]"
+                    className="inline-block h-3.5 w-1 rounded-full"
                     style={{ backgroundColor: teamColor(d.color_hex, neutral), opacity: on ? 1 : 0.4 }}
                   />
                   {d.code}
@@ -82,7 +82,7 @@ function LapsPanel({ refs, positions }: { refs: AnalyticsRef; positions: Positio
         Hide in/out and safety-car laps
       </label>
       {codes.length === 0 ? (
-        <p className="rounded-sm border border-dashed border-line p-6 text-center text-muted">Pick at least one driver to draw the chart.</p>
+        <p className="rounded-xl bg-surface p-6 text-center text-muted">Pick at least one driver to draw the chart.</p>
       ) : (
         <LapsData refs={refs} codes={codes} hideSlow={hideSlow} />
       )}
@@ -113,7 +113,7 @@ function LapsOutput({ data }: { data: Laps }) {
     <ul aria-label="Drivers" className="flex flex-wrap gap-2 lg:flex-col">
       {data.drivers.map((d) => (
         <li key={d.code} className="inline-flex items-center gap-2 text-sm font-semibold">
-          <span aria-hidden="true" className="inline-block h-3.5 w-[3px]" style={{ backgroundColor: teamColor(d.color_hex, neutral) }} />
+          <span aria-hidden="true" className="inline-block h-3.5 w-1 rounded-full" style={{ backgroundColor: teamColor(d.color_hex, neutral) }} />
           {d.code}
         </li>
       ))}

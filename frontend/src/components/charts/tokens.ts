@@ -5,6 +5,8 @@ export type ChartTokens = {
   line: string;
   surface: string;
   accent: string;
+  /** The page's text font, resolved, so chart labels match the rest of the site. */
+  font?: string;
   /** Colour-blind friendly categorical palette, readable on both themes. */
   palette: string[];
 };
@@ -22,10 +24,7 @@ const LIGHT_PALETTE = ["#b8341a", "#1f4e79", "#2a7f62", "#b07a00", "#7a4a8c", "#
 const DARK_PALETTE = ["#ff7a5c", "#7fb2e5", "#4fcf9f", "#e6b84a", "#c79be0", "#4fc3d6", "#d49a7a", "#a8a59c", "#ffa17f", "#8fd16f"];
 
 function isDark(root: HTMLElement): boolean {
-  const explicit = root.getAttribute("data-theme");
-  if (explicit === "dark") return true;
-  if (explicit === "light") return false;
-  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return root.getAttribute("data-theme") !== "light";
 }
 
 export function readChartTokens(root: HTMLElement = document.documentElement): ChartTokens {
@@ -37,6 +36,7 @@ export function readChartTokens(root: HTMLElement = document.documentElement): C
     line: get("--line", FALLBACK.line),
     surface: get("--surface", FALLBACK.surface),
     accent: get("--accent", FALLBACK.accent),
+    font: (typeof document !== "undefined" && document.body ? getComputedStyle(document.body).fontFamily : "") || undefined,
     palette: isDark(root) ? DARK_PALETTE : LIGHT_PALETTE,
   };
 }
