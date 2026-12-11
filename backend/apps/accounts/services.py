@@ -275,4 +275,3 @@ def reset_demo_account() -> None:
         logger.info("No demo account; nothing to reset")
         return
     reset_favorites(user, drivers=DEMO_FAVORITE_DRIVERS, constructors=DEMO_FAVORITE_CONSTRUCTORS)
-    # TODO: reset the demo account's predictions (predictions module, via its own handler/export).

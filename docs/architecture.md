@@ -46,13 +46,13 @@ sequenceDiagram
     participant W as Worker
     participant J as Jolpica API
     S->>O: SessionResultsDue (hourly after the session ends)
-    W->>O: claim event (SKIP LOCKED)
+    W->>O: claim one event with a lease (SKIP LOCKED)
     W->>J: results, then standings
     W->>O: SessionResultsFinalized, StandingsUpdated (same transaction as the data)
     W->>O: claim events
     Note over W: predictions scores the round, then PredictionsScored
     Note over W: webcache purges the affected Next.js cache tags
-    Note over W: notifications sends the post-race e-mail (exactly once per user and round)
+    Note over W: notifications sends the post-race e-mail (deduplicated per user and round)
 ```
 
 Every event is written **in the same transaction as the data change** that caused it, so a
@@ -60,6 +60,22 @@ fact is never recorded without its event, or the other way round. Delivery is at
 and tracked **per handler**: a retry re-runs only the handlers that failed, and every handler
 is idempotent ("recompute for this session", never "apply this delta"). See
 [events.md](events.md) for the catalog and [ADR 003](adr/003-transactional-outbox.md).
+
+How the worker takes an event:
+
+- It claims one due event at a time in a short transaction and leases it for five minutes
+  (`available_at` moves forward). A worker that dies mid-event gives the event back when the
+  lease runs out.
+- Each handler runs in its own transaction, which also records the handler as delivered. A crash
+  keeps the handlers that finished and rolls back only the one that was running.
+- Events with the same key run in id order across batches and workers: the claim skips an event
+  while an earlier event of its key is still `pending` (in progress, waiting for a retry or
+  scheduled for later). A `dead` event does not hold its key back. It stays in the admin and
+  `check_pipeline` reports it.
+- Side effects a rollback cannot undo are the handler's job. The post-race e-mail runs outside
+  the outbox transaction and commits one `SentEmail` marker per recipient right after sending, so
+  a crash between the SMTP hand-off and that commit mails one user twice. That is the only
+  duplicate it allows. Cache purges and source fetches are safe to repeat.
 
 ## Data
 

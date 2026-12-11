@@ -6,11 +6,11 @@ up:            ## full stack via Docker Compose (http://localhost:8080)
 down:
 	docker compose down
 
-db:            ## only Postgres and Redis, for local development
-	docker compose up -d db redis
+db:            ## only PostgreSQL, for local development (the dev server keeps its cache there too)
+	docker compose up -d db
 
 backend-dev:   ## Django dev server on :8000
-	cd backend && uv run python manage.py migrate && uv run python manage.py runserver
+	cd backend && uv run python manage.py migrate && uv run python manage.py createcachetable && uv run python manage.py runserver
 
 frontend-dev:  ## Next.js dev server on :3000
 	cd frontend && npm run dev

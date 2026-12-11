@@ -1,6 +1,4 @@
 import datetime as dt
-import sys
-import types
 
 import pytest
 from django.db import connection
@@ -315,16 +313,11 @@ def test_export_contains_predictions_and_leagues(user, drivers, weekend):
     assert data["leagues"][0]["is_owner"] is True
 
 
-def test_export_registration_tolerates_missing_accounts_hook(monkeypatch):
-    monkeypatch.setitem(sys.modules, "apps.accounts.exports", None)  # import raises ImportError
-    exports.register()
-
-
-def test_export_provider_is_registered_when_accounts_exposes_it(monkeypatch):
+def test_register_adds_the_predictions_export_provider(monkeypatch):
     calls = []
-    fake = types.ModuleType("apps.accounts.exports")
-    fake.register_export_provider = lambda name, func: calls.append((name, func))
-    monkeypatch.setitem(sys.modules, "apps.accounts.exports", fake)
+    monkeypatch.setattr(
+        exports, "register_export_provider", lambda name, func: calls.append((name, func))
+    )
     exports.register()
     assert calls == [("predictions", exports.export_user_data)]
 

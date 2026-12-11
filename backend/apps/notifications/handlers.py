@@ -1,15 +1,18 @@
-"""Post-race e-mail (FR-505).
+"""Post-race e-mail.
 
-Exactly-once per (user, round) comes from the ``SentEmail`` marker, created in the same
-transaction right before the message is handed to the mail backend; if sending raises, the
-transaction (a savepoint) rolls the marker back. Delivery of the event is at-least-once, so a
-re-delivery finds the markers and sends only what is still missing.
+Delivery is at-least-once with deduplication. Each recipient gets a ``SentEmail`` marker,
+inserted in a transaction of its own right before the message goes to the mail backend and
+committed right after it. If sending raises, the marker rolls back and the user is tried again
+later. If the process dies after the SMTP server took the message but before the commit, the
+retry mails that one user a second time: at most one duplicate per crash. A second worker
+running the same round at the same moment blocks on the uncommitted marker and then skips it.
 
-Why failures do not simply raise: the outbox runs a handler inside a savepoint, so raising at the
-end would roll back the markers of the recipients who already got their mail, and the retry would
-mail them again. Instead the handler commits the markers, and for the recipients that failed it
-publishes a retry event with a backoff (first retry after 5 minutes, then 10, 20, 40 and 80:
-about 2.5 hours in total, well inside the 6 hours of FR-505).
+For that the handler runs outside the outbox transaction (``subscribe(..., atomic=False)``): a
+wrapping transaction would hold every marker until the end and a crash would lose them all.
+
+A failed recipient does not make the handler raise. It publishes a retry event with a backoff
+(first retry after 5 minutes, then 10, 20, 40 and 80: about 2.5 hours in total). The retry has a
+key of its own, because a delayed event holds back later events that share its key.
 """
 
 from __future__ import annotations
@@ -70,7 +73,7 @@ def send_round_emails(round_id: int) -> SendReport:
 
 
 def _send_one(connection, summary, ref: str, user_id: int) -> bool:
-    """True when an e-mail was sent. Runs inside the caller's transaction."""
+    """True when an e-mail was sent. Runs inside the caller's per-recipient transaction."""
     # Re-checked now: the user may have unsubscribed since the event was published.
     recipient = accounts.get_race_email_recipient(user_id)
     if recipient is None:
@@ -130,14 +133,15 @@ def handle_race_result(event) -> None:
         )
         return
     delay = RETRY_BASE * 2**attempt
-    publish(
-        RETRY_EVENT,
-        key=f"round:{round_id}",
-        payload={"round_id": round_id, "attempt": attempt + 1},
-        available_at=timezone.now() + delay,
-    )
+    with transaction.atomic():
+        publish(
+            RETRY_EVENT,
+            key=f"round:{round_id}:email",
+            payload={"round_id": round_id, "attempt": attempt + 1},
+            available_at=timezone.now() + delay,
+        )
 
 
 def register_handlers() -> None:
     for event_type in ("SessionResultsFinalized", PREDICTIONS_SCORED, RETRY_EVENT):
-        subscribe(event_type)(handle_race_result)
+        subscribe(event_type, atomic=False)(handle_race_result)

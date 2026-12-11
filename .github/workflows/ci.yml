@@ -15,12 +15,17 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    # Production runs PostgreSQL 18; 16 is the oldest version the project supports.
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["16", "18"]
     defaults:
       run:
         working-directory: backend
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:${{ matrix.postgres }}-alpine
         env:
           POSTGRES_DB: undercut
           POSTGRES_USER: undercut
@@ -48,7 +53,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: queryguard
+          name: queryguard-pg${{ matrix.postgres }}
           path: backend/queryguard.json
           if-no-files-found: ignore
 

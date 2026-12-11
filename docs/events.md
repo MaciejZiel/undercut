@@ -2,7 +2,9 @@
 
 Events go through the transactional outbox (`apps.events`). Payloads are thin: identifiers and a
 version, never copies of data. Delivery is at-least-once, so every handler must be idempotent
-("recompute for this session"), never "apply this delta". Order is guaranteed per `key` only.
+("recompute for this session"), never "apply this delta". Order is guaranteed per `key` only: an
+event waits while an earlier event with its key is still pending, including one scheduled for
+later, and stops waiting once that event is done or dead.
 
 | Event | key | Payload | Published by | Handled by |
 |---|---|---|---|---|
@@ -20,7 +22,7 @@ version, never copies of data. Delivery is at-least-once, so every handler must 
 | `PredictionsScored` | `round:<id>` | `round_id` | predictions | notifications, web cache |
 | `UserDeleted` | `user:<id>` | `user_id` | accounts | predictions (anonymise / clean up what the user owned) |
 | `AnalyticsImported` | `session:<id>` | `session_id` | ingestion | web cache |
-| `RaceResultEmailRetry` | `round:<id>` | `round_id`, `attempt` | notifications | notifications (re-sends only what the `SentEmail` markers show as missing: 5, 10, 20, 40 and 80 minutes) |
+| `RaceResultEmailRetry` | `round:<id>:email` | `round_id`, `attempt` | notifications | notifications (re-sends only what the `SentEmail` markers show as missing: 5, 10, 20, 40 and 80 minutes) |
 
 "web cache" = a handler that asks the Next.js frontend to revalidate tagged pages.
 

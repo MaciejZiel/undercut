@@ -18,7 +18,7 @@ Team colours are data: a 3 px bar beside a name, never a panel colour.
 
 ## Type
 
-Archivo only, in weights, plus IBM Plex Mono for small captions. `.display` is Archivo 900 in capitals, tracked tight (page titles, race and driver names, the place on the home page). `.heading` is Archivo 800 in sentence case (section titles). `.numeral` is Archivo 800 with tabular digits (positions, points, the clock). `.eyebrow` / `.label` is Plex Mono 11 px in capitals with letter-spacing, used for the caption above a section or a value and for table heads. Both fonts come through `next/font/google`, so there is no external request at runtime.
+Archivo only, in weights. `.display` is Archivo 900 in capitals, tracked tight (page titles, race and driver names, the place on the home page). `.heading` is Archivo 800 in sentence case (section titles). `.numeral` is Archivo 800 with tabular digits (positions, points, the clock). `.eyebrow` / `.label` is Archivo 500 at 14 px in sentence case and the muted colour, used for the caption above a section or a value and for table heads. The font comes through `next/font/google`, so there is no external request at runtime.
 
 ## Layout
 

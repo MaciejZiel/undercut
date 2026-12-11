@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from . import registry
@@ -11,6 +12,9 @@ logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 8
 BASE_BACKOFF_SECONDS = 5
+# A claimed event belongs to one worker until its lease runs out. The worker extends the lease
+# after every handler; if the worker dies, another one picks the event up when the lease ends.
+LEASE = timedelta(minutes=5)
 
 
 def backoff(attempts: int) -> timedelta:
@@ -18,27 +22,42 @@ def backoff(attempts: int) -> timedelta:
 
 
 def process_batch(limit: int = 20) -> int:
-    """Deliver due events once. Returns the number of events taken from the outbox.
-
-    Rows are claimed with SELECT ... FOR UPDATE SKIP LOCKED, so several workers can run
-    side by side without handling the same event twice at the same moment.
-    """
+    """Deliver up to ``limit`` due events, one at a time. Returns how many were claimed."""
     handled = 0
-    with transaction.atomic():
-        events = list(
-            OutboxEvent.objects.select_for_update(skip_locked=True)
-            .filter(status=OutboxEvent.Status.PENDING, available_at__lte=timezone.now())
-            .order_by("id")[:limit]
-        )
-        blocked_keys: set[str] = set()
-        for event in events:
-            # Keep per-key order: if an earlier event of this key failed, wait for it.
-            if event.key and event.key in blocked_keys:
-                continue
-            handled += 1
-            if not _deliver(event) and event.key:
-                blocked_keys.add(event.key)
+    while handled < limit:
+        event = _claim()
+        if event is None:
+            break
+        handled += 1
+        _deliver(event)
     return handled
+
+
+def _claim() -> OutboxEvent | None:
+    """Lease the oldest due event, in a short transaction of its own.
+
+    SELECT ... FOR UPDATE SKIP LOCKED lets several workers claim side by side. Events with the
+    same key run in id order: an earlier PENDING event of the key (in progress, waiting for a
+    retry or scheduled for later) holds the later ones back. A DEAD event does not; it waits
+    for a person in the admin while the key moves on.
+    """
+    now = timezone.now()
+    earlier_unfinished = OutboxEvent.objects.filter(
+        key=OuterRef("key"), id__lt=OuterRef("id"), status=OutboxEvent.Status.PENDING
+    )
+    with transaction.atomic():
+        event = (
+            OutboxEvent.objects.select_for_update(skip_locked=True)
+            .filter(status=OutboxEvent.Status.PENDING, available_at__lte=now)
+            .filter(Q(key="") | ~Exists(earlier_unfinished))
+            .order_by("id")
+            .first()
+        )
+        if event is None:
+            return None
+        event.available_at = now + LEASE
+        event.save(update_fields=["available_at"])
+    return event
 
 
 def _handler_ids(event_type: str) -> list[tuple[str, registry.Handler]]:
@@ -52,34 +71,65 @@ def _handler_ids(event_type: str) -> list[tuple[str, registry.Handler]]:
     return out
 
 
-def _deliver(event: OutboxEvent) -> bool:
+def _deliver(event: OutboxEvent) -> None:
     """Run every handler that has not succeeded yet. One failing handler never re-runs the
     others, and never stops them: they are independent consumers of the same fact."""
-    delivered = list(event.delivered)
     errors: list[str] = []
     for handler_id, handler in _handler_ids(event.type):
-        if handler_id in delivered:
+        if handler_id in event.delivered:
             continue
         try:
-            # Savepoint: a failing handler must not poison the claiming transaction.
-            with transaction.atomic():
-                handler(event)
+            _run(event, handler_id, handler)
         except Exception as exc:
             errors.append(f"{handler_id}: {type(exc).__name__}: {exc}")
             logger.exception("Handler %s failed for %s", handler_id, event)
+    _finish(event, errors)
+
+
+def _run(event: OutboxEvent, handler_id: str, handler: registry.Handler) -> None:
+    """Run one handler and record it as delivered.
+
+    A transactional handler commits its writes together with the delivered marker, so a crash
+    either keeps both or neither. Holding the event's row lock meanwhile keeps a second worker
+    out even if the lease runs out during a slow handler.
+    """
+    if registry.runs_in_transaction(handler):
+        with transaction.atomic():
+            row = OutboxEvent.objects.select_for_update().get(pk=event.pk)
+            if handler_id not in row.delivered:
+                handler(event)
+                _mark_delivered(row, handler_id)
+        return
+    # A worker that took the event over after an expired lease may have finished this handler.
+    if handler_id in OutboxEvent.objects.values_list("delivered", flat=True).get(pk=event.pk):
+        return
+    handler(event)
+    with transaction.atomic():
+        _mark_delivered(OutboxEvent.objects.select_for_update().get(pk=event.pk), handler_id)
+
+
+def _mark_delivered(row: OutboxEvent, handler_id: str) -> None:
+    if handler_id not in row.delivered:
+        row.delivered = [*row.delivered, handler_id]
+    row.available_at = timezone.now() + LEASE
+    row.save(update_fields=["delivered", "available_at"])
+
+
+def _finish(event: OutboxEvent, errors: list[str]) -> None:
+    with transaction.atomic():
+        row = OutboxEvent.objects.select_for_update().get(pk=event.pk)
+        if row.status != OutboxEvent.Status.PENDING:
+            # Another worker took over after this one's lease ran out and already settled it.
+            return
+        if errors:
+            row.attempts += 1
+            row.last_error = "; ".join(errors)
+            if row.attempts >= MAX_ATTEMPTS:
+                row.status = OutboxEvent.Status.DEAD
+            else:
+                row.available_at = timezone.now() + backoff(row.attempts)
+            row.save(update_fields=["attempts", "last_error", "status", "available_at"])
         else:
-            delivered.append(handler_id)
-    event.delivered = delivered
-    if errors:
-        event.attempts += 1
-        event.last_error = "; ".join(errors)
-        if event.attempts >= MAX_ATTEMPTS:
-            event.status = OutboxEvent.Status.DEAD
-        else:
-            event.available_at = timezone.now() + backoff(event.attempts)
-        event.save(update_fields=["attempts", "last_error", "status", "available_at", "delivered"])
-        return False
-    event.status = OutboxEvent.Status.DONE
-    event.processed_at = timezone.now()
-    event.save(update_fields=["status", "processed_at", "delivered"])
-    return True
+            row.status = OutboxEvent.Status.DONE
+            row.processed_at = timezone.now()
+            row.save(update_fields=["status", "processed_at"])

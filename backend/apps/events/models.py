@@ -23,6 +23,7 @@ class OutboxEvent(models.Model):
     attempts = models.PositiveSmallIntegerField(default=0)
     # Handlers that already succeeded for this event: a retry runs only the failed ones.
     delivered = models.JSONField(default=list, blank=True)
+    # When the event is next due: publish time, a retry's backoff, or the end of a worker's lease.
     # Declared explicitly: the stubs would otherwise infer the field's value type from Now().
     available_at: models.DateTimeField[datetime, datetime] = models.DateTimeField(db_default=Now())
     created_at = models.DateTimeField(auto_now_add=True)

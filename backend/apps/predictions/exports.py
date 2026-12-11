@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from apps.accounts.exports import register_export_provider
 from apps.catalog import selectors as catalog
 
 from .models import LeagueMembership, Prediction
@@ -41,10 +42,4 @@ def export_user_data(user) -> dict:
 
 
 def register() -> None:
-    try:
-        from apps.accounts.exports import register_export_provider
-    except ImportError:
-        # TODO: apps.accounts.exports is being written by another change; once it exists this
-        # registers automatically. Assumed contract: register_export_provider(name, func(user)).
-        return
     register_export_provider(PROVIDER_NAME, export_user_data)

@@ -20,7 +20,8 @@ each time it is performed.** Steps without the mark are local (repo checkout, la
 - Assembled frontend build: `~/undercut/frontend-run` (`server.js`, `.next/static`, `public`).
 - Logs: `~/services/logs/undercut-<name>.log`. Supervisors wait for PostgreSQL and restart the app after 5 s.
 - nginx: `/api/`, `/admin/`, `/static/` go to 8110, everything else to 3110. No Redis: `CACHE_URL` stays unset
-  (local-memory cache per process).
+  and the cache lives in a PostgreSQL table (`createcachetable` in `start-backend.sh`), so all
+  gunicorn workers share one set of throttle counters.
 - Ports 8110 and 3110 were chosen without checking the host: confirm they are free first
   (`ss -ltn | grep -E ':(8110|3110)\b'`) and adjust `UNDERCUT_BACKEND_PORT`, `UNDERCUT_FRONTEND_PORT`,
   `API_INTERNAL_URL` and `nginx-server.conf` together if not.

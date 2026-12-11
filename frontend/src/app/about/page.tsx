@@ -108,7 +108,7 @@ export default function AboutPage() {
             data sources for the final results. Each step of the import writes a small event note in the same
             database transaction as the data it describes, so a fact is never saved without its note. A background
             worker reads those notes and reacts: it updates the standings, scores the predictions for that round,
-            tells the website which cached pages are now out of date and sends the opt-in race e-mail exactly once.
+            tells the website which cached pages are now out of date and sends the opt-in race e-mail, skipping anyone who already got it.
             Because every step can be safely repeated, a failure in the middle simply retries instead of leaving
             half-updated numbers. The source code is public on{" "}
             <a className={link} href={REPO} rel="noopener noreferrer">

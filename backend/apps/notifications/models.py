@@ -30,8 +30,8 @@ class NotificationPref(models.Model):
 
 
 class SentEmail(models.Model):
-    """Marker that one e-mail went out: (user, kind, ref) is unique, which makes sending
-    exactly-once under at-least-once event delivery. Deleted together with the account."""
+    """Marker that one e-mail went out: (user, kind, ref) is unique, so a re-delivered event
+    skips users who already got the mail. Deleted together with the account."""
 
     # Typing only: attributes Django adds at runtime (checked by tests/test_model_annotations.py).
     user_id: int
