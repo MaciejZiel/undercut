@@ -313,3 +313,45 @@ def test_a_crashed_event_waits_for_its_lease_to_run_out():
     event.refresh_from_db()
     assert event.available_at > timezone.now() + worker.LEASE - timedelta(seconds=30)
     assert process_batch() == 0  # another worker leaves it alone until the lease runs out
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_worker_that_lost_its_lease_leaves_a_settled_event_alone():
+    def fails(_event):
+        raise RuntimeError("SMTP down")
+
+    registry.subscribe("Ping")(fails)
+    with transaction.atomic():
+        publish("Ping")
+    stale = worker._claim()
+    assert stale is not None
+    # Meanwhile the lease ran out and another worker delivered the event.
+    OutboxEvent.objects.filter(pk=stale.pk).update(
+        status=OutboxEvent.Status.DONE, processed_at=timezone.now()
+    )
+
+    worker._deliver(stale)
+
+    stale.refresh_from_db()
+    assert stale.status == OutboxEvent.Status.DONE
+    assert stale.attempts == 0
+    assert stale.last_error == ""
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_self_committing_handler_is_not_run_again_once_delivered():
+    calls = []
+    registry.subscribe("Ping", atomic=False)(lambda event: calls.append(event.pk))
+    with transaction.atomic():
+        publish("Ping")
+    stale = worker._claim()
+    assert stale is not None
+    # Another worker ran the handler after this one's lease ran out.
+    [(handler_id, _)] = worker._handler_ids("Ping")
+    OutboxEvent.objects.filter(pk=stale.pk).update(delivered=[handler_id])
+
+    worker._deliver(stale)
+
+    assert calls == []
+    stale.refresh_from_db()
+    assert stale.status == OutboxEvent.Status.DONE

@@ -100,6 +100,9 @@ def _run(event: OutboxEvent, handler_id: str, handler: registry.Handler) -> None
                 handler(event)
                 _mark_delivered(row, handler_id)
         return
+    # A worker that took the event over after an expired lease may have finished this handler.
+    if handler_id in OutboxEvent.objects.values_list("delivered", flat=True).get(pk=event.pk):
+        return
     handler(event)
     with transaction.atomic():
         _mark_delivered(OutboxEvent.objects.select_for_update().get(pk=event.pk), handler_id)
@@ -115,6 +118,9 @@ def _mark_delivered(row: OutboxEvent, handler_id: str) -> None:
 def _finish(event: OutboxEvent, errors: list[str]) -> None:
     with transaction.atomic():
         row = OutboxEvent.objects.select_for_update().get(pk=event.pk)
+        if row.status != OutboxEvent.Status.PENDING:
+            # Another worker took over after this one's lease ran out and already settled it.
+            return
         if errors:
             row.attempts += 1
             row.last_error = "; ".join(errors)
