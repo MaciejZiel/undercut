@@ -24,7 +24,7 @@ export function SessionPending({ label, startUtc, backHref, backLabel }: { label
   if (now < start) {
     return (
       <section aria-labelledby="pending-h" className="rounded-xl bg-surface px-6 py-6">
-        <h2 id="pending-h" className="eyebrow">
+        <h2 id="pending-h" className="text-base font-semibold text-muted">
           {label} starts in
         </h2>
         <div className="mt-3">

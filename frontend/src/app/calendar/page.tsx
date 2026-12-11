@@ -47,9 +47,9 @@ async function CalendarContent({ searchParams }: { searchParams: PageProps<"/cal
   }
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="heading text-xl sm:text-[1.375rem]">{calendar.year} season</h2>
-        <AddToCalendar year={calendar.year} label="Add the whole season to my calendar" align="right" className="justify-end gap-1.5" />
+        <AddToCalendar year={calendar.year} label="Add the whole season to my calendar" align="right" />
       </div>
       <CalendarView year={calendar.year} rounds={calendar.rounds} />
     </>

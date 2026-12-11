@@ -9,6 +9,7 @@ import { Countdown } from "@/components/dashboard/countdown";
 import { TeamBar } from "@/components/ui/entity-links";
 import { driverHref } from "@/lib/routes";
 import { Dash } from "@/components/ui/value";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { AddToCalendar } from "./add-to-calendar";
 import { formatSessionTime, safeZone, sessionLabel, statusLabel } from "./time";
 import { useViewerZone } from "./use-viewer-zone";
@@ -51,15 +52,17 @@ export function CalendarView({ year, rounds }: { year: number; rounds: Entry[] }
         </div>
       </div>
       {done.length > 0 && (
-        <details className="group mb-8 rounded-lg bg-surface px-4">
-          <summary className="t-fast flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-bold hover:text-accent">
+        <details className="group mb-10 rounded-xl bg-surface">
+          <summary className="t-fast flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-2 text-sm font-semibold hover:bg-surface-2 sm:px-5 [&::-webkit-details-marker]:hidden">
             <span>
               {doneCount} completed {doneCount === 1 ? "round" : "rounds"}
               {cancelledCount > 0 ? `, ${cancelledCount} cancelled` : ""}
             </span>
-            <span aria-hidden="true" className="group-open:rotate-180">▾</span>
+            <ChevronDownIcon aria-hidden="true" className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
           </summary>
-          <Months year={year} rounds={done} mode={mode} viewerZone={viewerZone} />
+          <div className="p-1 pt-0">
+            <Months year={year} rounds={done} mode={mode} viewerZone={viewerZone} nested />
+          </div>
         </details>
       )}
       <Months year={year} rounds={open} mode={mode} viewerZone={viewerZone} />
@@ -67,17 +70,30 @@ export function CalendarView({ year, rounds }: { year: number; rounds: Entry[] }
   );
 }
 
-function Months({ year, rounds, mode, viewerZone }: { year: number; rounds: Entry[]; mode: Mode; viewerZone: string }) {
+function Months({
+  year,
+  rounds,
+  mode,
+  viewerZone,
+  nested = false,
+}: {
+  year: number;
+  rounds: Entry[];
+  mode: Mode;
+  viewerZone: string;
+  /** Inside the folded "completed rounds" box the tiles sit one step lighter, so they stay visible. */
+  nested?: boolean;
+}) {
   return (
     <div>
       {groupByMonth(rounds).map((g) => (
-        <section key={g.key} aria-labelledby={`month-${g.key}`} className="mt-8 first:mt-0">
-          <h3 id={`month-${g.key}`} className="label mb-2 px-1">
+        <section key={g.key} aria-labelledby={`month-${g.key}${nested ? "-done" : ""}`} className={nested ? "mt-4 first:mt-2" : "mt-10 first:mt-0"}>
+          <h3 id={`month-${g.key}${nested ? "-done" : ""}`} className={`heading mb-3 px-1 ${nested ? "px-3 text-sm text-muted sm:px-4" : "text-base sm:text-lg"}`}>
             {g.label}
           </h3>
           <ol className="grid gap-1">
             {g.entries.map(({ entry, index }) => (
-              <RoundCard key={`${entry.round ?? "x"}-${index}`} year={year} entry={entry} mode={mode} viewerZone={viewerZone} />
+              <RoundCard key={`${entry.round ?? "x"}-${index}`} year={year} entry={entry} mode={mode} viewerZone={viewerZone} nested={nested} />
             ))}
           </ol>
         </section>
@@ -102,7 +118,7 @@ function groupByMonth(rounds: Entry[]) {
   return groups;
 }
 
-function RoundCard({ year, entry, mode, viewerZone }: { year: number; entry: Entry; mode: Mode; viewerZone: string }) {
+function RoundCard({ year, entry, mode, viewerZone, nested }: { year: number; entry: Entry; mode: Mode; viewerZone: string; nested: boolean }) {
   const cancelled = entry.status === "cancelled";
   const completed = entry.status === "completed";
   const highlight = entry.is_next && !cancelled;
@@ -112,16 +128,16 @@ function RoundCard({ year, entry, mode, viewerZone }: { year: number; entry: Ent
   const headId = `round-${entry.round ?? "x"}-${entry.date}`;
 
   return (
-    <li className={`t-fast rounded-xl ${highlight ? "bg-surface-3" : "bg-surface hover:bg-surface-2"}`}>
+    <li className={`t-fast rounded-xl ${highlight ? "bg-surface-3" : nested ? "bg-surface-2 hover:bg-surface-3" : "bg-surface hover:bg-surface-2"}`}>
       <article
         aria-labelledby={headId}
         aria-current={highlight ? "step" : undefined}
-        className={`grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-5 ${
+        className={`grid grid-cols-[4.25rem_minmax(0,1fr)] gap-x-3 gap-y-3 px-4 py-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-5 ${
           highlight ? "sm:py-6" : ""
         } ${cancelled ? "text-muted" : ""}`}
       >
         <p className="timing leading-tight text-muted">
-          {entry.round != null && <span className="block text-sm">Round {entry.round}</span>}
+          {entry.round != null && <span className="block whitespace-nowrap text-sm">Round {entry.round}</span>}
           <span className="mt-1 block text-sm font-bold text-fg">{formatDayMonth(entry.date) ?? <Dash />}</span>
         </p>
         <div className="min-w-0">
@@ -157,11 +173,11 @@ function RoundCard({ year, entry, mode, viewerZone }: { year: number; entry: Ent
                 <p className="text-sm text-muted">Session times have not been published yet.</p>
               ) : (
                 <>
-                  <ul aria-label={`Sessions of ${entry.name}`} className="grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-2">
+                  <ul aria-label={`Sessions of ${entry.name}`} className="grid max-w-2xl grid-cols-1 gap-1 text-sm sm:grid-cols-2">
                     {entry.sessions.map((s) => {
                       const when = formatSessionTime(s.start_utc, zone);
                       return (
-                        <li key={s.type} className="flex justify-between gap-3 py-1.5">
+                        <li key={s.type} className={`flex justify-between gap-3 rounded-lg px-3 py-2 ${highlight ? "bg-surface-2" : "bg-bg/40"}`}>
                           <span className="font-semibold">{sessionLabel(s.type)}</span>
                           {when && s.start_utc ? (
                             <time dateTime={s.start_utc} className="timing text-right">
@@ -192,8 +208,8 @@ function RoundCard({ year, entry, mode, viewerZone }: { year: number; entry: Ent
           </p>
         )}
         {!cancelled && !completed && entry.round != null && (
-          <div className="col-start-2 self-start justify-self-start text-accent sm:col-start-3 sm:row-start-1 sm:justify-self-end">
-            <AddToCalendar year={year} round={entry.round} label="Add to calendar" srName={entry.name} align="right" className="justify-start gap-1.5" />
+          <div className="col-start-2 self-start justify-self-start sm:col-start-3 sm:row-start-1 sm:justify-self-end">
+            <AddToCalendar year={year} round={entry.round} label="Add to calendar" srName={entry.name} align="right" />
           </div>
         )}
       </article>

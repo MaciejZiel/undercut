@@ -24,7 +24,7 @@ function MessageList({ data }: { data: RaceControl }) {
   return (
     <section aria-labelledby="rc-h" className="py-3">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h3 id="rc-h" className="mr-auto text-base font-bold">
+        <h3 id="rc-h" className="mr-auto text-base font-semibold">
           Race control messages
         </h3>
         <label className="text-sm font-semibold">
@@ -32,7 +32,7 @@ function MessageList({ data }: { data: RaceControl }) {
           <select
             value={category ?? ""}
             onChange={(e) => setCategory(e.target.value || null)}
-            className="rounded-md border border-transparent bg-surface px-2 py-1"
+            className="min-h-9 rounded-full bg-surface-2 px-3 font-semibold"
           >
             <option value="">All</option>
             {data.categories.map((c) => (
@@ -43,11 +43,11 @@ function MessageList({ data }: { data: RaceControl }) {
           </select>
         </label>
       </div>
-      <ol className="max-h-[32rem] divide-y divide-line overflow-auto text-sm">
+      <ol className="max-h-[32rem] overflow-auto rounded-xl text-sm">
         {shown.map((m, i) => (
-          <li key={`${m.ts}-${i}`} className="flex flex-wrap gap-x-3 py-2">
+          <li key={`${m.ts}-${i}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg px-3 py-2 odd:bg-surface">
             <span className="timing w-14 shrink-0 font-bold text-muted">{m.lap_number != null ? `Lap ${m.lap_number}` : new Date(m.ts).toISOString().slice(11, 16)}</span>
-            {m.category && <span className="rounded bg-surface-2 px-1.5 text-sm font-bold">{m.category}{m.flag ? ` · ${m.flag}` : ""}</span>}
+            {m.category && <span className="rounded-md bg-surface-2 px-2 text-sm font-semibold">{m.category}{m.flag ? ` · ${m.flag}` : ""}</span>}
             <span className="min-w-0 flex-1">{m.message}</span>
           </li>
         ))}

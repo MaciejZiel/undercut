@@ -15,9 +15,9 @@ export function BiggestMovers({ results }: { results: RaceResult[] }) {
       <h3 id="movers-h" className="heading text-xl sm:text-[1.375rem]">
         Biggest gains
       </h3>
-      <ul className="mt-3 border-t border-line">
+      <ul className="mt-3 grid gap-1">
         {movers.map((r) => (
-          <li key={r.driver.slug} className="flex items-baseline gap-4 border-b border-line py-3">
+          <li key={r.driver.slug} className="flex items-baseline gap-4 rounded-xl bg-surface px-4 py-3 sm:px-5">
             <span className="w-10 shrink-0 text-lg font-extrabold tabular-nums text-positive">
               +{r.position_change}
               <span className="sr-only"> places</span>

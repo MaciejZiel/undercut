@@ -5,6 +5,8 @@ export type ChartTokens = {
   line: string;
   surface: string;
   accent: string;
+  /** The page's text font, resolved, so chart labels match the rest of the site. */
+  font?: string;
   /** Colour-blind friendly categorical palette, readable on both themes. */
   palette: string[];
 };
@@ -34,6 +36,7 @@ export function readChartTokens(root: HTMLElement = document.documentElement): C
     line: get("--line", FALLBACK.line),
     surface: get("--surface", FALLBACK.surface),
     accent: get("--accent", FALLBACK.accent),
+    font: (typeof document !== "undefined" && document.body ? getComputedStyle(document.body).fontFamily : "") || undefined,
     palette: isDark(root) ? DARK_PALETTE : LIGHT_PALETTE,
   };
 }

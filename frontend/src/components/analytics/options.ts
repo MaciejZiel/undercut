@@ -12,20 +12,20 @@ import {
 import { formatLapTime } from "@/lib/format";
 
 const FADED = 0.12;
-const MONO = "IBM Plex Mono, ui-monospace, Menlo, monospace";
+const SANS = "ui-sans-serif, system-ui, sans-serif";
 
 function axisBits(tokens: ChartTokens) {
-  const axisText = { color: tokens.muted, fontFamily: MONO, fontSize: 11 };
+  const font = tokens.font ?? SANS;
+  const axisText = { color: tokens.muted, fontFamily: font, fontSize: 12 };
   return {
     axisText,
     tooltip: {
       confine: true,
       backgroundColor: tokens.surface,
-      borderColor: tokens.fg,
-      borderWidth: 1,
-      padding: [6, 10],
-      extraCssText: "border-radius:0;box-shadow:none;",
-      textStyle: { color: tokens.fg, fontFamily: MONO, fontSize: 12 },
+      borderWidth: 0,
+      padding: [8, 12],
+      extraCssText: "border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0 / 0.35);font-variant-numeric:tabular-nums;",
+      textStyle: { color: tokens.fg, fontFamily: font, fontSize: 13 },
     },
     line: { lineStyle: { color: tokens.line } },
   };
@@ -57,7 +57,7 @@ export function buildPositionsOption(data: Positions, highlight: string | null, 
   const firstLap = data.laps.length ? data.laps[0] : 1;
   return {
     animation: false,
-    textStyle: { color: tokens.fg },
+    textStyle: { color: tokens.fg, fontFamily: tokens.font ?? SANS },
     grid: { left: 8, right: 20, top: 30, bottom: 30, containLabel: true },
     tooltip: { ...tooltip, trigger: "axis", axisPointer: { type: "line", lineStyle: { color: tokens.line } } },
     dataZoom: zoom(),
@@ -119,8 +119,8 @@ export function buildLapsOption(data: Laps, tokens: ChartTokens): EChartOption {
   const dashed = dashedDrivers(data.drivers);
   return {
     animation: false,
-    textStyle: { color: tokens.fg },
-    grid: { left: 8, right: 20, top: 16, bottom: 8, containLabel: true },
+    textStyle: { color: tokens.fg, fontFamily: tokens.font ?? SANS },
+    grid: { left: 8, right: 20, top: 32, bottom: 8, containLabel: true },
     tooltip: {
       ...tooltip,
       trigger: "item",
@@ -173,7 +173,7 @@ export function buildWeatherOption(data: Weather, tokens: ChartTokens): EChartOp
   const times = data.samples.map((s) => new Date(s.ts).toISOString().slice(11, 16));
   return {
     animation: false,
-    textStyle: { color: tokens.fg },
+    textStyle: { color: tokens.fg, fontFamily: tokens.font ?? SANS },
     color: [tokens.palette[0] ?? tokens.accent, tokens.palette[1] ?? tokens.muted],
     grid: { left: 8, right: 20, top: 36, bottom: 8, containLabel: true },
     legend: { top: 0, textStyle: { color: tokens.fg } },
