@@ -21,7 +21,7 @@ const AVAILABILITY = [
   { data: "Detailed analytics (laps, stints, pit stops, replay)", since: "2023" },
 ] as const;
 
-const link = "font-semibold text-accent underline underline-offset-4 hover:no-underline";
+const link = "t-fast font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent";
 const h2 = "heading mb-3 text-xl sm:text-[1.375rem]";
 
 export default function AboutPage() {
@@ -30,7 +30,6 @@ export default function AboutPage() {
       <PageHeader
         title="About and sources"
         description="Undercut is a free, unofficial Formula 1 statistics and prediction site."
-        breadcrumbs={[{ label: "About" }]}
       />
       <div className="flex max-w-3xl flex-col gap-10">
         <section aria-labelledby="what-h">
@@ -48,7 +47,7 @@ export default function AboutPage() {
           <h2 id="notice-h" className={h2}>
             Unofficial and non-commercial
           </h2>
-          <p className="border-l-4 border-line-strong pl-4">
+          <p className="rounded-xl bg-surface px-5 py-4">
             Undercut is an unofficial fan site. It is not affiliated with, endorsed by or connected to Formula One
             Group, Formula 1, the FIA or any team or driver. It is non-commercial: there are no ads, no payments and
             no sponsored content. It does not use official logos, trademarks or driver photos.
@@ -90,7 +89,7 @@ export default function AboutPage() {
           </h2>
           <ul className="flex list-disc flex-col gap-3 pl-5">
             <li>
-              Type: Archivo (Omnibus-Type) and IBM Plex Mono (IBM), both under the{" "}
+              Type: Anybody (Etcetera Type Co) and Hanken Grotesk (Hanken Design Co.), both under the{" "}
               <a className={link} href="/licenses/OFL-1.1.txt">
                 SIL Open Font License 1.1
               </a>

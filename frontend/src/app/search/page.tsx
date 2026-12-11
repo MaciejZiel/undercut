@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <>
-      <PageHeader title="Search" breadcrumbs={[{ label: "Search" }]} />
+      <PageHeader title="Search" />
       <Suspense fallback={<ListPageSkeleton filters rows={6} />}>
         <SearchResults searchParams={searchParams} />
       </Suspense>
@@ -68,12 +68,12 @@ async function SearchResults({ searchParams }: { searchParams: PageProps<"/searc
               <h2 id={`g-${g.key}`} className="mb-2 heading text-xl sm:text-[1.375rem]">
                 {g.label}
               </h2>
-              <ul className="divide-y divide-line border-y border-line">
+              <ul className="grid gap-1">
                 {g.items.map((item) => (
                   <li key={item.id}>
                     <Link
                       href={item.href}
-                      className="t-fast flex items-baseline justify-between gap-3 px-4 py-3 hover:bg-surface-2"
+                      className="t-fast flex min-h-12 items-baseline justify-between gap-3 rounded-lg bg-surface px-4 py-3 hover:bg-surface-2"
                     >
                       <span className="font-semibold">{item.label}</span>
                       {item.detail && <span className="text-sm text-muted">{item.detail}</span>}

@@ -7,7 +7,7 @@ import { DetailPageSkeleton } from "@/components/states/page-skeletons";
 import { EmptyState } from "@/components/states/empty-state";
 import { EntityHeader } from "@/components/ui/entity-header";
 import { DriverLink, Nationality } from "@/components/ui/entity-links";
-import { StatTiles } from "@/components/ui/stat-tiles";
+import { CareerRecord } from "@/components/ui/career-record";
 import { ConstructorSeasonsTable } from "@/components/catalog/constructor-tables";
 import { getConstructor } from "@/lib/api/queries";
 import { formatInteger, formatPoints } from "@/lib/format";
@@ -53,15 +53,13 @@ async function ConstructorDetail({ params }: { params: PageProps<"/constructors/
         {/* Favourites: minimal hook-in, see components/account/favorite-button.tsx */}
         <FavoriteButton kind="constructor" slug={team.slug} name={team.name} />
       </EntityHeader>
-      <StatTiles
+      <CareerRecord
         label={`${team.name} statistics`}
-        stats={[
-          { label: "Starts", value: formatInteger(stats.starts) },
-          { label: "Wins", value: formatInteger(stats.wins) },
-          { label: "Podiums", value: formatInteger(stats.podiums) },
+        record={{ starts: stats.starts, wins: stats.wins, podiums: stats.podiums }}
+        facts={[
+          { label: "Titles", value: formatInteger(stats.titles), hint: "Not available yet" },
           { label: "Pole positions", value: formatInteger(stats.poles) },
           { label: "Fastest laps", value: formatInteger(stats.fastest_laps) },
-          { label: "Titles", value: formatInteger(stats.titles), hint: "Not available yet" },
           { label: "Points", value: formatPoints(stats.points) },
           { label: "Latest season", value: team.current_season },
         ]}

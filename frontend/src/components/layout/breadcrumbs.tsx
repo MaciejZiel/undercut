@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/icons";
 
 export type Crumb = { label: string; href?: string };
 
@@ -30,8 +31,8 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         </ol>
       </nav>
       {parent && (
-        <Link href={parent.href!} className="mb-4 inline-block text-sm font-semibold text-accent underline-offset-4 hover:underline md:hidden">
-          <span aria-hidden="true">&larr; </span>
+        <Link href={parent.href!} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-fg md:hidden">
+          <ArrowRightIcon className="size-4 rotate-180" />
           Back to {parent.label}
         </Link>
       )}

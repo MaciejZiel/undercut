@@ -29,7 +29,7 @@ export async function DriverFormRow({ slug, year }: { slug: string; year: number
             <li key={r.round} className="w-11 text-center" title={full}>
               <span
                 style={cell ? CATEGORY[cell.category].style : undefined}
-                className="timing grid h-9 place-items-center whitespace-nowrap rounded-sm border border-line text-sm"
+                className="timing grid h-9 place-items-center whitespace-nowrap rounded-lg bg-surface text-sm"
               >
                 <span aria-hidden="true">{cell ? text : ""}</span>
                 <span className="sr-only">{full}</span>

@@ -47,19 +47,20 @@ export function buildProgressOption(
   const lines = data.series
     .map((s, index) => ({ s, index }))
     .filter(({ s }) => chosen.has(s.entity.slug));
-  const axisText = { color: tokens.muted, fontFamily: "IBM Plex Mono, ui-monospace, Menlo, monospace", fontSize: 11 };
+  // The canvas cannot read CSS variables, so the axis takes the page's text font by its resolved name.
+  const fontFamily = typeof document === "undefined" ? "sans-serif" : getComputedStyle(document.body).fontFamily;
+  const axisText = { color: tokens.muted, fontFamily, fontSize: 12 };
   return {
     animation: false,
-    textStyle: { color: tokens.fg },
+    textStyle: { color: tokens.fg, fontFamily },
     grid: { left: 8, right: 16, top: 32, bottom: 8, containLabel: true },
     tooltip: {
       trigger: "axis",
       confine: true,
       backgroundColor: tokens.surface,
-      borderColor: tokens.fg,
-      borderWidth: 1,
-      extraCssText: "border-radius:0;box-shadow:none;",
-      textStyle: { color: tokens.fg, fontSize: 12 },
+      borderWidth: 0,
+      extraCssText: "border-radius:12px;box-shadow:none;",
+      textStyle: { color: tokens.fg, fontFamily, fontSize: 13 },
       axisPointer: { type: "line", lineStyle: { color: tokens.line } },
     },
     xAxis: {

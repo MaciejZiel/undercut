@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { buildHref, nextOrdering, parseSort } from "@/lib/url";
+import { ChevronDownIcon } from "./icons";
 
 /**
  * Accessible table shell: a visually hidden caption names it for screen
@@ -21,7 +22,7 @@ export function DataTable({
   return (
     <div className="relative overflow-x-auto">
       <table
-        className={`w-full border-collapse text-left text-sm ${stack ? "stack sm:min-w-[var(--table-min)]" : "min-w-[var(--table-min)]"}`}
+        className={`w-full border-collapse text-left text-sm ${stack ? `stack sm:min-w-[var(--table-min)] ${STACKED_STRIPES}` : "min-w-[var(--table-min)]"}`}
         style={{ "--table-min": minWidth } as CSSProperties}
       >
         <caption className="sr-only">{caption}</caption>
@@ -31,7 +32,11 @@ export function DataTable({
   );
 }
 
-const headClass = "eyebrow whitespace-nowrap px-3 py-3";
+/** Stacked rows are grids, so the zebra stripe and the hover tint go on the row, not on its scattered cells. */
+const STACKED_STRIPES =
+  "max-sm:[&_tbody_tr>*]:bg-transparent max-sm:[&_tbody_tr]:rounded-lg max-sm:[&_tbody_tr]:px-3 max-sm:[&_tbody_tr:nth-child(odd)]:bg-fg/[0.035] max-sm:[&_tbody_tr:has(a.rowlink):hover]:bg-fg/[0.07]";
+
+const headClass = "label whitespace-nowrap px-3 py-3";
 
 export function Th({
   children,
@@ -85,8 +90,8 @@ export function SortTh({
         className={`t-fast inline-flex items-center gap-1 hover:text-fg ${active ? "text-fg" : ""}`}
       >
         {label}
-        <span aria-hidden="true" className="inline-block w-3 text-center">
-          {active ? (current.desc ? "▼" : "▲") : ""}
+        <span aria-hidden="true" className="inline-flex w-3.5 justify-center">
+          {active && <ChevronDownIcon className={`size-3.5 ${current.desc ? "" : "rotate-180"}`} />}
         </span>
         <span className="sr-only">
           {active ? `, sorted ${ariaSort}. Activate to reverse.` : ", activate to sort"}
@@ -98,7 +103,7 @@ export function SortTh({
 
 export function Tr({ children, muted = false, className = "" }: { children: ReactNode; muted?: boolean; className?: string }) {
   return (
-    <tr className={`border-b border-line hover:bg-surface/70 ${muted ? "text-muted" : ""} ${className}`}>
+    <tr className={`${muted ? "text-muted" : ""} ${className}`}>
       {children}
     </tr>
   );
@@ -119,16 +124,19 @@ export function Td({
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
-/** First cell of a row: the row header. `color` draws the team colour as a bar on its left edge. */
+/** First cell of a row: the row header. `color` puts the team colour chip before its content. */
 export function RowTh({ children, className = "", color }: { children: ReactNode; className?: string; color?: string | null }) {
-  const bar = color && HEX.test(color) ? color : null;
+  const chip = color && HEX.test(color) ? color : null;
   return (
-    <th
-      scope="row"
-      className={`px-3 py-3 text-left align-middle font-normal ${bar ? "border-l-[3px]" : ""} ${className}`}
-      style={bar ? { borderLeftColor: bar } : undefined}
-    >
-      {children}
+    <th scope="row" className={`px-3 py-3 text-left align-middle font-normal ${className}`}>
+      {chip ? (
+        <span className="inline-flex items-center gap-2.5">
+          <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full" style={{ backgroundColor: chip }} />
+          {children}
+        </span>
+      ) : (
+        children
+      )}
     </th>
   );
 }

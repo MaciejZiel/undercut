@@ -42,7 +42,8 @@ async function DriverList({ searchParams }: { searchParams: PageProps<"/drivers"
   const nationality = first(sp.nationality);
   const constructor = first(param(sp, "constructor"));
   const q = first(sp.q);
-  const latest = (await getSeasons(1))?.results[0]?.year;
+  // The newest season with at least one round: next year's season exists before it has a calendar or a field.
+  const latest = (await getSeasons(1))?.results.find((s) => s.rounds_count > 0)?.year;
   const { season, defaulted } = resolveSeasonFilter({
     season: sp.season,
     latest,
@@ -100,9 +101,9 @@ async function DriverList({ searchParams }: { searchParams: PageProps<"/drivers"
     <>
       {form}
       {defaulted && (
-        <p className="text-sm text-muted">
+        <p className="mb-4 text-sm text-muted">
           Showing the {season} season.{" "}
-          <Link className="font-semibold underline" href="/drivers?season=all">
+          <Link className="font-semibold text-fg underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href="/drivers?season=all">
             Show every driver in history
           </Link>
         </p>
