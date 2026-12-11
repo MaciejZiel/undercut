@@ -22,14 +22,17 @@ export function RaceSummary({ results, label }: { results: RaceResult[]; label: 
   const color = winner.team.color && HEX.test(winner.team.color) ? winner.team.color : null;
   const sprint = label === "Sprint";
   return (
-    <section aria-label={`${label} summary`} className="mb-10 flex gap-4 rounded-xl bg-surface px-5 py-5 sm:px-6">
-      <span aria-hidden="true" className="mt-1 h-8 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color ?? "var(--line-strong)" }} />
+    <section aria-label={`${label} summary`} className="mb-10 rounded-xl bg-surface px-5 py-5 sm:px-6">
       <div className="min-w-0">
         <p className="max-w-3xl text-xl font-semibold leading-snug sm:text-[1.375rem]">
           <Link href={driverHref(winner.driver.slug)} className="font-extrabold underline-offset-4 hover:text-accent hover:underline">
             {winner.driver.name}
           </Link>{" "}
-          {sprint ? "wins the sprint" : "wins"} for {winner.team.name}
+          {sprint ? "wins the sprint" : "wins"} for{" "}
+          <span className="whitespace-nowrap">
+            <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 rounded-full align-middle" style={{ backgroundColor: color ?? "var(--line-strong)" }} />
+            {winner.team.name}
+          </span>
           {winnerTime && (
             <>
               {" "}

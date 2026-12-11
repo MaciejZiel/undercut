@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "@/components/ui/icons";
 import type { components } from "@/lib/api/client";
 import type { StandingsKind } from "@/lib/api/queries";
 import { formatPoints } from "@/lib/format";
@@ -39,7 +38,7 @@ export function TopFive({ kind, standings }: { kind: StandingsKind; standings: T
               </span>
               <span aria-hidden="true" className="h-8 w-1.5 rounded-full" style={{ backgroundColor: color ?? "var(--line-strong)" }} />
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[0.9375rem] font-bold">
+                <span className="line-clamp-2 block text-[0.9375rem] font-bold">
                   {kind === "drivers" ? (
                     <DriverLink slug={row.slug} name={row.name} stretch />
                   ) : (
@@ -56,8 +55,8 @@ export function TopFive({ kind, standings }: { kind: StandingsKind; standings: T
           );
         })}
       </ol>
-      <Link href={copy.href} className="label nudge mt-4 inline-flex items-center gap-1 whitespace-nowrap hover:text-fg">
-        Full table <ArrowRightIcon className="size-3.5" />
+      <Link href={copy.href} className="label mt-4 whitespace-nowrap underline-offset-4 hover:underline hover:text-fg">
+        Full table
       </Link>
     </div>
   );

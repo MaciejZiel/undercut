@@ -42,8 +42,8 @@ export function PodiumCards({
           <p className="sr-only">{name}</p>
         </div>
         {round != null && (
-          <Link href={roundHref(year, round)} className="label nudge inline-flex items-center gap-1 whitespace-nowrap pt-1 hover:text-fg">
-            Race report <ArrowRightIcon className="size-3.5" />
+          <Link href={roundHref(year, round)} className="label whitespace-nowrap pt-1 underline-offset-4 hover:text-fg hover:underline">
+            Race report
           </Link>
         )}
       </div>
@@ -68,7 +68,7 @@ export function PodiumCards({
               </span>
               <span aria-hidden="true" className={`w-1.5 rounded-full ${first ? "h-10" : "h-8"}`} style={{ backgroundColor: color ?? "var(--line-strong)" }} />
               <div className="min-w-0">
-                <p className={`truncate leading-tight ${first ? "text-[1.0625rem] sm:text-[1.3125rem] [&_a]:font-bold" : "text-base [&_a]:font-bold"}`}>
+                <p className={`line-clamp-2 leading-tight ${first ? "text-[1.0625rem] sm:text-[1.3125rem] [&_a]:font-bold" : "text-base [&_a]:font-bold"}`}>
                   <DriverLink slug={r.driver.slug} name={r.driver.name} stretch />
                 </p>
                 <p className="mt-0.5 truncate text-[0.8125rem] text-muted">{r.team.name}</p>

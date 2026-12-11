@@ -71,7 +71,7 @@ function GapCell({ r, winner, maxGap, index }: { r: S["RaceResult"]; winner: S["
         <span>{text}</span>
         <span
           aria-hidden="true"
-          className="grow-x mt-1 block h-[3px] rounded-[1px] bg-accent/40"
+          className="grow-x mt-1 block h-[3px] rounded-[1px] bg-accent/40 max-sm:hidden"
           style={{ width: `${Math.max(2, Math.round((gap / maxGap) * 100))}%`, minWidth: "2px", "--i": Math.min(index, 12) } as React.CSSProperties}
         />
       </span>

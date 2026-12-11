@@ -145,11 +145,10 @@ body {
 /* Section titles inside a page (h2, h3): heavy sentence case, tight. */
 .heading {
   font-family: var(--font-display);
-  font-stretch: 130%;
+  font-stretch: 115%;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  /* Wide capitals break between words, never inside one. */
+  letter-spacing: -0.025em;
+  /* Wide letters break between words, never inside one. */
   overflow-wrap: normal;
   line-height: 1.1;
   text-wrap: balance;
@@ -539,4 +538,9 @@ table tbody tr {
       filter: blur(3px);
     }
   }
+}
+
+/* OpenStreetMap only serves light tiles: dim and invert them so the map sits in the dark theme. */
+:root:not([data-theme="light"]) .osm-map {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.95) contrast(0.9);
 }

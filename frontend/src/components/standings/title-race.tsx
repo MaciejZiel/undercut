@@ -62,14 +62,14 @@ export function TitleRacePanel({ race }: { race: TitleRace }) {
       {race.contenders.length === 0 ? (
         <p className="text-sm text-muted">No driver is left in the title race.</p>
       ) : (
-        <DataTable caption={`${heading}: drivers who can still win the championship`} minWidth="34rem">
+        <DataTable caption={`${heading}: drivers who can still win the championship`}>
           <thead>
             <tr>
               <Th className="w-12">Pos</Th>
               <Th>Driver</Th>
               <Th align="right">Points</Th>
-              <Th align="right">Gap</Th>
-              <Th align="right">Max possible</Th>
+              <Th align="right" className="max-sm:hidden">Gap</Th>
+              <Th align="right" className="max-sm:hidden">Max possible</Th>
             </tr>
           </thead>
           <tbody>
@@ -90,10 +90,10 @@ export function TitleRacePanel({ race }: { race: TitleRace }) {
                   <Td align="right" className="timing font-bold">
                     {formatPoints(c.points) ?? <Dash />}
                   </Td>
-                  <Td align="right" className="timing">
+                  <Td align="right" className="timing max-sm:hidden">
                     {c.gap_to_leader === 0 ? <Dash label="Leader, or level with the leader" /> : (formatPoints(c.gap_to_leader) ?? <Dash />)}
                   </Td>
-                  <Td align="right" className="timing">
+                  <Td align="right" className="timing max-sm:hidden">
                     {formatPoints(c.max_points) ?? <Dash />}
                   </Td>
                 </Tr>

@@ -8,7 +8,8 @@ export type Crumb = { label: string; href?: string };
  * Desktop shows the full trail, mobile only a back link to the parent.
  */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  if (items.length === 0) return null;
+  // A single crumb only repeats the page title above it.
+  if (items.length <= 1) return null;
   const parent = [...items].reverse().find((c) => c.href);
   return (
     <>

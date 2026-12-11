@@ -17,7 +17,7 @@ const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
 function dayMonth(iso: string): string {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d).toUpperCase();
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
 }
 
 /** The place name with its last word lit in the accent: "LAS" white, "VEGAS" amber. */
@@ -123,34 +123,47 @@ export function NextRaceCard({
           Predict the podium
           <ArrowRightIcon className="size-4" />
         </Link>
-        <Link href="/calendar" className="t-fast nudge mt-3 flex items-center justify-between px-1 py-1.5 text-sm font-semibold text-muted hover:text-fg">
+        <Link href="/calendar" className="t-fast mt-3 block px-1 py-1.5 text-sm font-semibold text-muted underline-offset-4 hover:text-fg hover:underline">
           Full calendar
-          <ArrowRightIcon className="size-4" />
         </Link>
       </aside>
     </article>
   );
 }
 
-/** Lap length, lap record and how many Grands Prix the place has held, as small tiles. */
+/** Lap length, lap record and how many Grands Prix the place has held, as one line under the place. */
 function CircuitFacts({ detail }: { detail: CircuitDetail | null }) {
   if (!detail) return null;
   const record = formatLapTime(detail.lap_record_ms);
   const length = formatLength(detail.length_m);
-  const items = [
-    length && { label: "Lap length", value: length },
-    record && { label: ["Lap record", detail.lap_record_driver, detail.lap_record_year].filter(Boolean).join(", "), value: record },
-    detail.gp_count > 0 && { label: "Grands Prix here", value: formatInteger(detail.gp_count) ?? "" },
-  ].filter((i): i is { label: string; value: string } => Boolean(i));
-  if (items.length === 0) return null;
+  const holder = [detail.lap_record_driver, detail.lap_record_year].filter(Boolean).join(", ");
+  const parts = [
+    length && (
+      <>
+        <b className="font-semibold text-fg">{length}</b> a lap
+      </>
+    ),
+    record && (
+      <>
+        lap record <b className="font-semibold tabular-nums text-fg">{record}</b>
+        {holder && ` (${holder})`}
+      </>
+    ),
+    detail.gp_count > 0 && (
+      <>
+        <b className="font-semibold text-fg">{formatInteger(detail.gp_count)}</b> {detail.gp_count === 1 ? "Grand Prix" : "Grands Prix"} held here
+      </>
+    ),
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
   return (
-    <dl aria-label={`${detail.name} facts`} className="relative mt-7 flex flex-wrap gap-2">
-      {items.map((i) => (
-        <div key={i.label} className="flex flex-col-reverse justify-end rounded-xl bg-surface-2/90 px-4 py-2.5 backdrop-blur-sm">
-          <dt className="text-[0.8125rem] text-muted">{i.label}</dt>
-          <dd className="numeral text-[1.25rem]">{i.value}</dd>
-        </div>
+    <p aria-label={`${detail.name} facts`} className="relative mt-5 max-w-[40rem] text-[0.9375rem] leading-relaxed text-muted">
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 && " · "}
+          {part}
+        </span>
       ))}
-    </dl>
+    </p>
   );
 }

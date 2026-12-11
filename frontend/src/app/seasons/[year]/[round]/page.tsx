@@ -103,7 +103,7 @@ async function RoundDetail({ params, searchParams }: Props) {
             {round.year} {round.name}
           </h1>
           {circuit?.outline && (
-            <TrackOutline outline={circuit.outline} name={round.circuit.name} variant="mark" className="mt-1 w-16 shrink-0 sm:w-28" />
+            <TrackOutline outline={circuit.outline} name={round.circuit.name} variant="mark" className="mt-1 max-h-24 w-16 shrink-0 sm:w-28" />
           )}
         </div>
         <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
@@ -142,7 +142,7 @@ async function RoundDetail({ params, searchParams }: Props) {
       )}
 
       {tabs.length > 0 && (
-        <nav aria-label="Sessions" className="mb-3 flex w-fit max-w-full gap-1 overflow-x-auto overflow-y-hidden rounded-full bg-surface p-1">
+        <nav aria-label="Sessions" className="mb-3 flex w-fit max-w-full flex-wrap gap-1 rounded-[1.375rem] bg-surface p-1">
           {tabs.map((t) => {
             const current = t.key === active?.key;
             return (
@@ -161,7 +161,7 @@ async function RoundDetail({ params, searchParams }: Props) {
         </nav>
       )}
       {views.length > 1 && (
-        <nav aria-label="Views" className="mb-8 flex w-fit max-w-full gap-1 overflow-x-auto overflow-y-hidden">
+        <nav aria-label="Views" className="mb-8 flex w-fit max-w-full flex-wrap gap-1">
           {views.map((v) => (
             <Link
               key={v.key}

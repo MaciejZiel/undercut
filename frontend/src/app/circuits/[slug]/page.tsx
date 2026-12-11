@@ -48,7 +48,7 @@ function OsmMap({ lat, lng, name }: { lat: number; lng: number; name: string }) 
         title={`Map of ${name}`}
         src={src}
         referrerPolicy="no-referrer"
-        className="h-72 w-full rounded-xl bg-surface-2"
+        className="osm-map h-72 w-full rounded-xl bg-surface-2"
       />
       <p className="mt-2 text-sm text-muted">
         <a

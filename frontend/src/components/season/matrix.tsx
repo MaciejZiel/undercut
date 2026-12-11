@@ -102,7 +102,7 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-10 min-w-44 bg-surface px-3 py-2 text-left text-sm font-semibold text-muted"
+                className="sticky left-0 z-10 min-w-36 bg-surface px-3 py-2 text-left text-sm font-semibold text-muted"
               >
                 Driver
               </th>
@@ -146,7 +146,7 @@ export function SeasonMatrix({ matrix }: { matrix: Matrix | null }) {
                       key={r.round}
                       title={full}
                       style={cell ? CATEGORY[cell.category].style : undefined}
-                      className="timing h-9 min-w-12 whitespace-nowrap rounded-[4px] bg-surface-2 px-1 text-center"
+                      className="timing h-9 min-w-10 whitespace-nowrap rounded-[4px] bg-surface-2 px-1 text-center"
                     >
                       {cell ? (
                         <>
