@@ -10,6 +10,10 @@ races from 2023 on, and a podium prediction game. The data updates itself after 
 **Live: <https://undercut.maciejzielinski.dev>.** The login page has "Try the demo without
 registering".
 
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Undercut race page: position chart, tyre strategy and the lap-by-lap replay of the 2025 British Grand Prix" width="860">
+</p>
+
 ![Race weekend page: countdown, session times and the circuit](docs/img/home.png)
 
 ## How it works
