@@ -21,7 +21,7 @@ function dayMonth(iso: string): string {
 }
 
 /** The place name with its last word lit in the accent: "LAS" white, "VEGAS" amber. */
-function Headline({ text }: { text: string }) {
+export function Headline({ text }: { text: string }) {
   const words = text.trim().split(/\s+/);
   const last = words.pop();
   return (

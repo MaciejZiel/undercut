@@ -167,6 +167,29 @@ describe("dashboard sections", () => {
       "/api/v1/calendar/ics/?year=2025&round=4",
     );
   });
+  it("puts the champion where the next race would be once the season is over", async () => {
+    const entry = (position: number, slug: string, points: number, wins: number) => ({
+      position, slug, name: `Driver ${slug}`, code: null, color: null, team_name: "Team", points, wins,
+    });
+    getDashboard.mockResolvedValue({
+      ...base,
+      last_race: {
+        year: 2026, round: 23, name: "Finale GP", date: "2026-12-06",
+        circuit: { slug: "c", name: "Circuit", country: null },
+        podium: [{ position: 1, driver: driver("a"), team: { slug: "t", name: "Team", color: null } }],
+        fastest_lap: null,
+      },
+      driver_standings: { season: 2026, after_round: 23, entries: [entry(1, "champ", 442, 10), entry(2, "second", 341, 5)] },
+      constructor_standings: { season: 2026, after_round: 23, entries: [{ ...entry(1, "works", 700, 12), name: "Works" }] },
+    });
+    const { NextRaceSection } = await import("./sections");
+    render(await NextRaceSection());
+    expect(screen.queryByText("No upcoming race")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Driver champ" })).toBeInTheDocument();
+    expect(screen.getByText(/101 ahead of Driver second/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /The 2026 season/ })).toHaveAttribute("href", "/seasons/2026");
+    expect(screen.getByText(/The 2027 calendar is not out yet/)).toBeInTheDocument();
+  });
   it("keeps the error inside the section", async () => {
     getDashboard.mockRejectedValue(new Error("down"));
     const { ChampionshipSection } = await import("./sections");

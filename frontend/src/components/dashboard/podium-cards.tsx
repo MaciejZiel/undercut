@@ -60,7 +60,7 @@ export function PodiumCards({
             <li
               key={r.driver.slug}
               style={stagger(index + 2)}
-              className={`rise t-fast grid grid-cols-[2.25rem_0.375rem_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-xl ${first ? "bg-surface-3 px-4 py-4" : "bg-surface-2 px-4 py-3 hover:bg-surface-3"}`}
+              className={`rise t-fast grid grid-cols-[1.75rem_0.375rem_minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[2.25rem_0.375rem_minmax(0,1fr)_auto] sm:gap-x-3.5 rounded-xl ${first ? "bg-surface-3 px-4 py-4" : "bg-surface-2 px-4 py-3 hover:bg-surface-3"}`}
             >
               <span className={`numeral ${first ? "text-[1.75rem] text-accent" : "text-[1.25rem] text-muted"}`}>
                 <span className="sr-only">Position </span>
@@ -68,12 +68,12 @@ export function PodiumCards({
               </span>
               <span aria-hidden="true" className={`w-1.5 rounded-full ${first ? "h-10" : "h-8"}`} style={{ backgroundColor: color ?? "var(--line-strong)" }} />
               <div className="min-w-0">
-                <p className={`line-clamp-2 leading-tight ${first ? "text-[1.0625rem] sm:text-[1.3125rem] [&_a]:font-bold" : "text-base [&_a]:font-bold"}`}>
+                <p className={`line-clamp-2 leading-tight ${first ? "text-base sm:text-[1.3125rem] [&_a]:font-bold" : "text-base [&_a]:font-bold"}`}>
                   <DriverLink slug={r.driver.slug} name={r.driver.name} stretch />
                 </p>
                 <p className="mt-0.5 truncate text-[0.8125rem] text-muted">{r.team.name}</p>
               </div>
-              <p className="text-right text-sm leading-snug">
+              <p className="max-w-[6.5rem] text-right text-sm leading-snug sm:max-w-none">
                 {time && <b className="block tabular-nums">{time}</b>}
                 <span className="text-[0.8125rem] text-muted">
                   {[laps ? `${laps} laps` : null, points ? `${points} pts` : null].filter(Boolean).join(" · ")}
