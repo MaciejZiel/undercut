@@ -115,6 +115,9 @@ def cache_settings(cache_url: str) -> dict:
         "default": {
             "BACKEND": "django.core.cache.backends.db.DatabaseCache",
             "LOCATION": "django_cache",
+            # Past MAX_ENTRIES rows Django deletes the expired ones and then a third of the rest,
+            # which resets live counters. The default of 300 is one busy minute of visitors.
+            "OPTIONS": {"MAX_ENTRIES": 5000},
         }
     }
 
