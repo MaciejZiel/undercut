@@ -1,5 +1,4 @@
 import pytest
-from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APIClient
 
@@ -9,11 +8,9 @@ URL = "/api/v1/seasons/"
 
 
 @pytest.fixture(autouse=True)
-def tight_limit(monkeypatch):
-    cache.clear()
+def tight_limit(monkeypatch, database_cache):
+    """Counted in the PostgreSQL cache table, as in production."""
     monkeypatch.setattr(PublicAnonRateThrottle, "THROTTLE_RATES", {"anon": "3/min"})
-    yield
-    cache.clear()
 
 
 def hits(client, count, **headers):

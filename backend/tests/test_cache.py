@@ -3,8 +3,6 @@ import sys
 from pathlib import Path
 
 import pytest
-from django.conf import settings
-from django.core.cache import cache
 from django.db import connection
 
 from config import settings as settings_module
@@ -26,9 +24,7 @@ def test_a_cache_url_selects_redis():
 
 
 @pytest.mark.django_db(transaction=True)
-def test_a_value_cached_by_another_process_is_visible_here():
-    if settings.CACHES["default"]["BACKEND"] != "django.core.cache.backends.db.DatabaseCache":
-        pytest.skip("runs against the default database cache only")
+def test_a_value_cached_by_another_process_is_visible_here(database_cache):
     db = connection.settings_dict
     url = f"postgres://{db['USER']}:{db['PASSWORD']}@{db['HOST']}:{db['PORT']}/{db['NAME']}"
     subprocess.run(
@@ -44,4 +40,4 @@ def test_a_value_cached_by_another_process_is_visible_here():
         check=True,
         timeout=60,
     )
-    assert cache.get("throttle_probe") == 3
+    assert database_cache.get("throttle_probe") == 3
