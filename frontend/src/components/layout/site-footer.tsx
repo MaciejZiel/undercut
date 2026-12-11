@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FOOTER_TEXT } from "@/lib/nav";
+import { ArrowUpRightIcon } from "@/components/ui/icons";
 import { Logo } from "./logo";
 
 const REPO = "https://github.com/MaciejZiel/undercut";
@@ -31,7 +32,8 @@ export function SiteFooter() {
                 <li key={l.href}>
                   {l.external ? (
                     <a href={l.href} rel="noopener noreferrer" className={`${link} inline-flex min-h-6 items-center`}>
-                      {l.label} <span aria-hidden="true">&nbsp;↗</span>
+                      {l.label}
+                      <ArrowUpRightIcon className="ml-1 size-3.5" />
                     </a>
                   ) : (
                     <Link href={l.href} className={`${link} inline-flex min-h-6 items-center`}>
@@ -43,8 +45,8 @@ export function SiteFooter() {
             </ul>
           </nav>
         </div>
-        <div className="mt-8 flex flex-col gap-3 border-t border-line pt-4 md:flex-row md:items-baseline md:justify-between">
-          <p className="text-sm text-muted max-w-3xl">{FOOTER_TEXT}</p>
+        <div className="mt-10">
+          <p className="max-w-3xl text-sm text-muted">{FOOTER_TEXT}</p>
         </div>
       </div>
     </footer>

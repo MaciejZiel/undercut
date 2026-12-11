@@ -12,7 +12,7 @@ export function MobileTabBar() {
     <nav
       aria-label="Main (mobile)"
       data-testid="mobile-tab-bar"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 bg-surface md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       <ul className="grid grid-cols-5">
@@ -24,17 +24,15 @@ export function MobileTabBar() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`t-fast relative flex h-[4.25rem] flex-col items-center justify-center gap-1 text-sm font-bold ${
-                  active ? "text-accent" : "text-muted"
+                className={`t-fast group flex h-[4.25rem] flex-col items-center justify-center gap-1 text-sm font-semibold ${
+                  active ? "text-fg" : "text-muted hover:text-fg"
                 }`}
               >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-5 top-0 h-[3px] rounded-b-sm bg-accent"
-                  />
-                )}
-                <Icon />
+                <span
+                  className={`t-fast flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-accent text-accent-fg" : ""}`}
+                >
+                  <Icon />
+                </span>
                 {item.label}
               </Link>
             </li>

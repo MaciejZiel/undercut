@@ -6,20 +6,13 @@ import { fetchFavorites, queryKeys, setFavorite, type FavoriteKind, type Favorit
 import { useAuth } from "@/lib/auth/auth-context";
 import { isHttpError } from "@/lib/auth/http";
 import { describeError } from "@/lib/auth/messages";
+import { StarIcon } from "@/components/ui/icons";
 import { SignInDialog } from "./sign-in-dialog";
 
 const LIST_KEY = { driver: "drivers", constructor: "constructors" } as const;
 
 export function limitMessage(kind: FavoriteKind, limit: number): string {
   return `You can follow up to ${limit} ${LIST_KEY[kind]}. Unfollow one to add another.`;
-}
-
-function StarIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" fill={filled ? "currentColor" : "none"}>
-      <path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.8 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8L12 3Z" />
-    </svg>
-  );
 }
 
 function applyChange(data: Favorites, kind: FavoriteKind, slug: string, name: string, on: boolean): Favorites {
@@ -98,9 +91,9 @@ export function FavoriteButton({ kind, slug, name, className = "" }: { kind: Fav
         aria-pressed={signedIn ? active : false}
         aria-label={active ? `Unfollow ${name}` : `Follow ${name}`}
         disabled={auth.status === "loading" || (signedIn && favorites.isPending)}
-        className={`t-fast inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-bold active:translate-y-px disabled:opacity-60 ${active ? "border-accent bg-accent text-accent-fg" : "border-line-strong bg-bg text-accent hover:border-accent hover:bg-surface"}`}
+        className={`t-fast inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-60 ${active ? "bg-accent text-accent-fg hover:bg-accent-hover" : "bg-surface-2 text-fg hover:bg-surface-3"}`}
       >
-        <StarIcon filled={active} />
+        <StarIcon className="size-4" fill={active ? "currentColor" : "none"} />
         <span>{active ? "Following" : "Follow"}</span>
       </button>
       <span role="status" className="text-sm text-danger">

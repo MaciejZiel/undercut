@@ -29,6 +29,7 @@ import {
   renewLeagueCode,
   type LeagueDetail,
 } from "@/lib/predict/api";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { LeaderboardPanel } from "./leaderboard";
 
 const leagueHref = (code: string) => `/leagues/${encodeURIComponent(code)}`;
@@ -87,15 +88,18 @@ function LeaguesBody() {
           errorTitle="Could not load your leagues"
         >
           {(list) => (
-            <ul className="max-w-2xl border-t border-line">
+            <ul className="flex max-w-2xl flex-col gap-1">
               {list.map((l) => (
                 <li key={l.invite_code}>
-                  <Link href={leagueHref(l.invite_code)} className="t-fast block border-b border-line py-3 hover:text-accent">
-                    <span className="block font-bold">{l.name}</span>
-                    <span className="text-sm text-muted">
-                      {l.member_count} {l.member_count === 1 ? "member" : "members"}
-                      {l.is_owner ? " · you own this league" : ""}
+                  <Link href={leagueHref(l.invite_code)} className="t-fast flex items-center justify-between gap-4 rounded-xl bg-surface px-5 py-4 hover:bg-surface-2">
+                    <span>
+                      <span className="block font-bold">{l.name}</span>
+                      <span className="text-sm text-muted">
+                        {l.member_count} {l.member_count === 1 ? "member" : "members"}
+                        {l.is_owner ? " · you own this league" : ""}
+                      </span>
                     </span>
+                    <ArrowRightIcon className="size-4 shrink-0 text-muted" />
                   </Link>
                 </li>
               ))}
@@ -103,17 +107,17 @@ function LeaguesBody() {
           )}
         </QueryState>
       </section>
-      <div className="space-y-6">
+      <div className="space-y-10">
         <form
           noValidate
-          className="space-y-3 border-t border-line pt-4"
+          className="space-y-3"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             setCreateError(null);
             if (name.trim()) create.mutate(name.trim());
           }}
         >
-          <h2 className="heading text-xl">Create a league</h2>
+          <h2 className="heading text-xl sm:text-[1.375rem]">Create a league</h2>
           {createError && <Notice>{createError}</Notice>}
           <Field label="League name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
           <button type="submit" disabled={create.isPending || !name.trim()} className={primaryButton}>
@@ -122,7 +126,7 @@ function LeaguesBody() {
         </form>
         <form
           noValidate
-          className="space-y-3 border-t border-line pt-4"
+          className="space-y-3"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             setJoinError(null);
@@ -130,7 +134,7 @@ function LeaguesBody() {
             if (c) join.mutate(c);
           }}
         >
-          <h2 className="heading text-xl">Join a league</h2>
+          <h2 className="heading text-xl sm:text-[1.375rem]">Join a league</h2>
           {joinError && <Notice>{joinError}</Notice>}
           <Field label="Invite code or link" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
           <button type="submit" disabled={join.isPending || !code.trim()} className={secondaryButton}>
@@ -164,7 +168,7 @@ function JoinBody({ code }: { code: string }) {
     onError: (e) => setError({ message: describeError(e, "Could not join this league."), already: (e as { code?: string }).code === "already_member" }),
   });
   return (
-    <div className="mx-auto max-w-md space-y-4">
+    <div className="max-w-md space-y-4 rounded-xl bg-surface p-5 sm:p-6">
       <p>
         You were invited to a league with code <strong className="timing">{code}</strong>.
       </p>
@@ -215,7 +219,7 @@ function CopyInvite({ code }: { code: string }) {
   }
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <code className="timing rounded-sm bg-surface-2 px-2 py-1 text-sm">{code}</code>
+      <code className="timing rounded-full bg-surface-2 px-3 py-1.5 text-sm font-semibold">{code}</code>
       <button type="button" onClick={copy} className={secondaryButton}>
         Copy invite link
       </button>
@@ -298,9 +302,9 @@ function LeagueView({ league }: { league: LeagueDetail }) {
         <h3 id="lg-members-h" className="mb-3 heading text-xl sm:text-[1.375rem]">
           Members
         </h3>
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="flex max-w-2xl flex-col gap-1">
           {league.members.map((m) => (
-            <li key={m.user_id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <li key={m.user_id} className="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-surface px-4 py-2">
               <span>
                 {m.name}
                 {m.user_id === league.owner_id && <span className="ml-2 text-sm text-muted">owner</span>}
@@ -317,7 +321,7 @@ function LeagueView({ league }: { league: LeagueDetail }) {
                     </button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => setRemoving(m.user_id)} aria-label={`Remove ${m.name} from the league`} className="text-sm text-danger underline">
+                  <button type="button" onClick={() => setRemoving(m.user_id)} aria-label={`Remove ${m.name} from the league`} className="t-fast rounded-full px-3 py-1.5 text-sm font-semibold text-danger hover:bg-surface-3">
                     Remove
                   </button>
                 ))}
@@ -384,7 +388,7 @@ function LeaguePicks({ code }: { code: string }) {
       <h3 id="lg-picks-h" className="mb-3 heading text-xl sm:text-[1.375rem]">
         Picks by round
       </h3>
-      <div className="mb-3">
+      <div className="mb-4 max-w-sm">
         <label htmlFor="lg-round" className="mb-1 block text-sm font-semibold">
           Round
         </label>
@@ -428,7 +432,7 @@ function LeaguePicks({ code }: { code: string }) {
               </thead>
               <tbody>
                 {list.map((m) => (
-                  <tr key={`${m.user_id ?? m.name}`} className="border-b border-line last:border-b-0">
+                  <tr key={`${m.user_id ?? m.name}`}>
                     <td className="px-3 py-2.5 font-semibold">{m.name}</td>
                     {[m.pick.p1, m.pick.p2, m.pick.p3, m.pick.pole, m.pick.fastest_lap].map((d, i) => (
                       <td key={i} className="timing px-3 py-2.5">

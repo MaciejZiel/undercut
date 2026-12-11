@@ -19,15 +19,11 @@ function GoogleMark() {
 export function GoogleButton({ next }: { next?: string | null }) {
   const status = useQuery({ queryKey: googleQueryKey, queryFn: fetchGoogleStatus, staleTime: 5 * 60_000 });
   // Keep the room while the answer is on its way, so the page below does not jump.
-  if (status.isPending) return <div aria-hidden="true" className="h-[6.5rem]" />;
+  if (status.isPending) return <div aria-hidden="true" className="h-[5.5rem]" />;
   if (!status.data?.enabled) return null;
   return (
     <>
-      <div className="flex items-center gap-3 text-sm text-muted" role="separator">
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </div>
+      <p className="text-center text-sm text-muted">or</p>
       {/* A plain link: the browser must follow the redirect to Google. */}
       <a href={googleStartUrl(next)} className={`${secondaryButton} w-full`}>
         <GoogleMark />

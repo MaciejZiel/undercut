@@ -98,6 +98,11 @@ export const ArrowRightIcon = (p: IconProps) => (
     <path d="M4 12h15m-6-6 6 6-6 6" />
   </Base>
 );
+export const CloseIcon = (p: IconProps) => (
+  <Base width="18" height="18" {...p}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Base>
+);
 /** External link: the page leaves the site. */
 export const ArrowUpRightIcon = (p: IconProps) => (
   <Base width="14" height="14" {...p}>

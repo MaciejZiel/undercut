@@ -27,7 +27,7 @@ export function Countdown({ closesAt, skewMs, onExpire }: { closesAt: string | n
   if (remaining === null) return <span className="text-muted">Lock time not known yet</span>;
   if (expired) return <span className="font-bold">Predictions closed</span>;
   return (
-    <span className="timing text-2xl font-extrabold" aria-label={`Predictions close in ${formatCountdown(remaining)}`}>
+    <span className="numeral text-3xl" aria-label={`Predictions close in ${formatCountdown(remaining)}`}>
       {formatCountdown(remaining)}
     </span>
   );

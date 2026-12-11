@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Notice, primaryButton } from "@/components/account/form-parts";
 import { useAuth } from "@/lib/auth/auth-context";
 import { loginHref } from "@/lib/auth/redirect";
@@ -68,7 +68,13 @@ export function PickForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState<"created" | "updated" | null>(null);
   const remaining = useRemaining(state.closes_at, skewMs);
-  const locked = state.status === "closed" || (state.status === "open" && remaining === 0);
+  const expired = state.status === "open" && remaining === 0;
+  const locked = state.status === "closed" || expired;
+  // The read-only view drops <Countdown>, so ask the server again from here as well.
+  useEffect(() => {
+    if (expired) onExpire?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expired]);
   const guest = auth.status === "anonymous";
   // A guest can fill the form in; signing in happens when they save.
   const canPredict = guest || (auth.user?.can_predict ?? false);
@@ -136,8 +142,8 @@ export function PickForm({
         save.mutate();
       }}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-y border-line py-4">
-        <span className="text-sm text-muted">Predictions close in</span>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-surface px-5 py-4">
+        <span className="text-muted">Predictions close in</span>
         <Countdown closesAt={state.closes_at} skewMs={skewMs} onExpire={onExpire} />
       </div>
       {state.status === "unavailable" && <Notice tone="info">The qualifying time of this round is not known yet, so picks open once it is published.</Notice>}
@@ -171,20 +177,19 @@ export function PickForm({
 
 /** How a pick scores, three lines, from the same values the server uses. */
 function ScoringRules() {
+  const rules = [
+    ["Podium", "5 points for the right driver in the right place, 2 for a driver on the podium in another place, 5 more for the exact podium."],
+    ["Pole", "3 points for the driver on pole."],
+    ["Fastest lap", "2 points for the driver with the fastest race lap."],
+  ] as const;
   return (
-    <dl className="grid gap-x-8 gap-y-2 border-t border-line pt-4 text-sm sm:grid-cols-3">
-      <div>
-        <dt className="label">Podium</dt>
-        <dd>5 points for the right driver in the right place, 2 for a driver on the podium in another place, 5 more for the exact podium.</dd>
-      </div>
-      <div>
-        <dt className="label">Pole</dt>
-        <dd>3 points for the driver on pole.</dd>
-      </div>
-      <div>
-        <dt className="label">Fastest lap</dt>
-        <dd>2 points for the driver with the fastest race lap.</dd>
-      </div>
+    <dl className="max-w-3xl space-y-2 rounded-xl bg-surface px-5 py-4 text-sm">
+      {rules.map(([term, text]) => (
+        <div key={term} className="sm:flex sm:gap-4">
+          <dt className="shrink-0 font-semibold sm:w-28">{term}</dt>
+          <dd className="text-muted">{text}</dd>
+        </div>
+      ))}
     </dl>
   );
 }
@@ -193,17 +198,17 @@ function ReadOnlyPick({ state }: { state: RoundState; drivers: PickableDriver[] 
   const pick = state.my_pick;
   if (!pick) return null;
   return (
-    <dl className="grid gap-3 border-y border-line py-4 sm:grid-cols-2">
+    <dl className="grid gap-1 sm:grid-cols-2">
       {SLOTS.map((s) => (
-        <div key={s.key}>
-          <dt className="text-sm font-bold text-muted">{s.label}</dt>
+        <div key={s.key} className="rounded-lg bg-surface px-4 py-3">
+          <dt className="text-sm text-muted">{s.label}</dt>
           <dd className="font-semibold">{pick[s.key]?.name ?? "—"}</dd>
         </div>
       ))}
       {pick.points != null && (
-        <div>
-          <dt className="text-sm font-bold text-muted">Points</dt>
-          <dd className="timing font-semibold">{pick.points}</dd>
+        <div className="rounded-lg bg-surface px-4 py-3">
+          <dt className="text-sm text-muted">Points</dt>
+          <dd className="numeral text-xl">{pick.points}</dd>
         </div>
       )}
     </dl>
