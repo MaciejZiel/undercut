@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/seo";
 
 // Anybody, set wide and heavy, does the place names, headings and big figures; Hanken Grotesk does the text.
@@ -39,7 +39,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[77.5rem] flex-1 px-4 py-8 outline-none sm:px-6 lg:px-10 lg:py-10">
             {/* Breadcrumb-ready: pages render <PageHeader breadcrumbs={...} /> at the top. */}
-            <Suspense fallback={null}>{children}</Suspense>
+            <Suspense fallback={null}>
+              {/* Route changes: the old page leaves fast, the new one settles in; the header and footer stay put. */}
+              <ViewTransition default="page">
+                <div>{children}</div>
+              </ViewTransition>
+            </Suspense>
           </main>
           <SiteFooter />
           <Suspense fallback={null}>

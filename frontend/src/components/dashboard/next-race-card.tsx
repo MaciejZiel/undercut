@@ -4,6 +4,7 @@ import { circuitHref, roundHref } from "@/lib/routes";
 import { formatInteger, formatLapTime, formatLength } from "@/lib/format";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { TrackOutline } from "@/components/catalog/track-outline";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { Countdown } from "./countdown";
 import { WeekendSchedule } from "./weekend-schedule";
 
@@ -65,6 +66,7 @@ export function NextRaceCard({
             outline={circuitDetail.outline}
             name={circuit.name}
             lapMs={circuitDetail.lap_record_ms}
+            seed={circuit.slug}
             trail
             className="pointer-events-none absolute -right-2 top-0 hidden h-full max-h-[38rem] w-auto max-w-[55%] sm:block lg:right-0"
           />
@@ -88,15 +90,15 @@ export function NextRaceCard({
         <div className="relative mt-8 flex flex-wrap items-center gap-2.5">
           <Link
             href={roundHref(year, round)}
-            className="t-fast inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-accent-fg hover:bg-accent-hover"
+            className="press nudge inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-accent-fg hover:bg-accent-hover"
           >
-            Weekend details <span aria-hidden="true">→</span>
+            Weekend details <ArrowRightIcon className="size-4" />
           </Link>
           <AddToCalendar
             year={year}
             round={round}
             label="Add to my calendar"
-            className="min-h-12 items-center rounded-full bg-surface-2 px-6 hover:bg-surface-3 hover:text-fg"
+            className="press min-h-12 items-center rounded-full bg-surface-2 px-6 hover:bg-surface-3 hover:text-fg"
           />
         </div>
       </div>
@@ -116,14 +118,14 @@ export function NextRaceCard({
         </div>
         <Link
           href="/predict"
-          className="t-fast mt-4 flex min-h-12 items-center justify-between rounded-xl bg-fg px-5 text-sm font-bold text-bg hover:bg-accent hover:text-accent-fg"
+          className="press nudge mt-4 flex min-h-12 items-center justify-between rounded-xl bg-fg px-5 text-sm font-bold text-bg hover:bg-accent hover:text-accent-fg"
         >
           Predict the podium
-          <span aria-hidden="true">→</span>
+          <ArrowRightIcon className="size-4" />
         </Link>
-        <Link href="/calendar" className="t-fast mt-3 flex items-center justify-between px-1 py-1.5 text-sm font-semibold text-muted hover:text-fg">
+        <Link href="/calendar" className="t-fast nudge mt-3 flex items-center justify-between px-1 py-1.5 text-sm font-semibold text-muted hover:text-fg">
           Full calendar
-          <span aria-hidden="true">→</span>
+          <ArrowRightIcon className="size-4" />
         </Link>
       </aside>
     </article>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import { connection } from "next/server";
 import { EmptyState } from "@/components/states/empty-state";
@@ -97,8 +98,8 @@ export async function ChampionshipSection() {
           <h2 id="championship-h" className="heading text-[1.125rem] sm:text-[1.5rem]">
             Championship{drivers.season ? ` ${drivers.season}` : ""}
           </h2>
-          <Link href="/standings/drivers" className="label whitespace-nowrap pt-1 hover:text-fg">
-            Full standings →
+          <Link href="/standings/drivers" className="label nudge inline-flex items-center gap-1 whitespace-nowrap pt-1 hover:text-fg">
+            Full standings <ArrowRightIcon className="size-3.5" />
           </Link>
         </div>
         <StandingsSwitch

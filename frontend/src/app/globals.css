@@ -462,3 +462,81 @@ select {
 table tbody tr {
   border-color: transparent;
 }
+
+/* Motion: one strong ease-out for everything the visitor triggers. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pressable things answer the press. */
+  .press {
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  /* A link arrow leans towards where it goes, on devices that hover. */
+  @media (hover: hover) and (pointer: fine) {
+    .nudge > svg {
+      transition: transform 200ms var(--ease-out);
+    }
+    .nudge:hover > svg {
+      transform: translateX(3px);
+    }
+  }
+
+  /* Menus grow out of their trigger instead of popping in (on first render or when [hidden] lifts). */
+  .pop {
+    transform-origin: top center;
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  /* Route change: the header and footer hold still, the old page leaves fast, the new one settles in. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-old(.page) {
+    animation: 120ms ease-out both vt-fade reverse;
+  }
+  ::view-transition-new(.page) {
+    animation: 260ms var(--ease-out) 60ms both vt-rise;
+  }
+  /* A circuit drawn on two pages travels between them. */
+  ::view-transition-group(.morph) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-in-out);
+  }
+  ::view-transition-image-pair(.morph) {
+    animation-name: vt-via-blur;
+  }
+  @keyframes vt-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(2px);
+    }
+  }
+  @keyframes vt-via-blur {
+    40% {
+      filter: blur(3px);
+    }
+  }
+}

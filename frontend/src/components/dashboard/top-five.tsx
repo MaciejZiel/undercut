@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import type { components } from "@/lib/api/client";
 import type { StandingsKind } from "@/lib/api/queries";
 import { formatPoints } from "@/lib/format";
@@ -55,8 +56,8 @@ export function TopFive({ kind, standings }: { kind: StandingsKind; standings: T
           );
         })}
       </ol>
-      <Link href={copy.href} className="label mt-4 inline-block whitespace-nowrap hover:text-fg">
-        Full table →
+      <Link href={copy.href} className="label nudge mt-4 inline-flex items-center gap-1 whitespace-nowrap hover:text-fg">
+        Full table <ArrowRightIcon className="size-3.5" />
       </Link>
     </div>
   );

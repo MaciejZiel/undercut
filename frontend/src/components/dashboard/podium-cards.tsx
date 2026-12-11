@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import type { components } from "@/lib/api/client";
 import { formatInteger, formatLapTime, formatPoints, formatRaceGap } from "@/lib/format";
 import { roundHref } from "@/lib/routes";
@@ -41,8 +42,8 @@ export function PodiumCards({
           <p className="sr-only">{name}</p>
         </div>
         {round != null && (
-          <Link href={roundHref(year, round)} className="label whitespace-nowrap pt-1 hover:text-fg">
-            Race report →
+          <Link href={roundHref(year, round)} className="label nudge inline-flex items-center gap-1 whitespace-nowrap pt-1 hover:text-fg">
+            Race report <ArrowRightIcon className="size-3.5" />
           </Link>
         )}
       </div>
@@ -95,8 +96,8 @@ export function PodiumCards({
           )}
         </span>
         {round != null && (
-          <Link href={roundHref(year, round)} className="font-semibold text-fg underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">
-            Full results and analysis →
+          <Link href={roundHref(year, round)} className="nudge inline-flex items-center gap-1 font-semibold text-fg hover:text-accent">
+            Full results and analysis <ArrowRightIcon className="size-4 text-accent" />
           </Link>
         )}
       </p>

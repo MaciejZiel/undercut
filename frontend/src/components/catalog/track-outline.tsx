@@ -1,3 +1,5 @@
+import { ViewTransition } from "react";
+
 type Outline = { width: number; height: number; points: number[][]; marker?: boolean };
 
 const PAD = 40;
@@ -87,7 +89,7 @@ export function TrackOutline({
   const side = Math.max(width, height);
   const s = STROKE[variant];
   const lap = Math.max(3, (lapMs ?? 88_000) / 1000 / speed);
-  return (
+  const svg = (
     <svg
       role="img"
       aria-label={`Outline of ${name}`}
@@ -166,5 +168,12 @@ export function TrackOutline({
         </g>
       )}
     </svg>
+  );
+  // The same circuit drawn on the home page and on its own page morphs from one place to the other.
+  if (variant !== "hero" || !seed) return svg;
+  return (
+    <ViewTransition name={`track-${seed}`} share="morph" default="none">
+      {svg}
+    </ViewTransition>
   );
 }
