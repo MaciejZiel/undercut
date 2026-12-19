@@ -8,6 +8,9 @@ import { parseSeason, parseSlug } from "@/components/compare/compare-url";
 export const metadata: Metadata = {
   title: "Compare drivers",
   description: "Two Formula 1 drivers side by side: career statistics and head to head.",
+  // Every pair of drivers is its own URL; Google found over a hundred of them and treated them as duplicates.
+  // They all point at the one compare page.
+  alternates: { canonical: "/compare" },
 };
 
 export default function ComparePage({ searchParams }: PageProps<"/compare">) {
