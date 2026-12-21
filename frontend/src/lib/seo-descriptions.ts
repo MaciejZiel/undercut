@@ -32,6 +32,12 @@ function some(n: number | null | undefined): n is number {
   return n != null && n > 0;
 }
 
+/** Everyone sharing the most wins, "Prost and Senna (4)"; null when there is nobody. */
+function leaderList(leaders: { name: string; wins: number }[]): string | null {
+  if (leaders.length === 0) return null;
+  return `${figures(leaders.map((l) => l.name))} (${leaders[0].wins})`;
+}
+
 function careerFigures(stats: Schemas["CareerStats"]): string | null {
   const text = figures([
     some(stats.starts) ? plural(stats.starts, "start", "starts") : null,
@@ -65,10 +71,7 @@ export function constructorDescription(team: Schemas["ConstructorDetail"]): stri
 export function circuitDescription(circuit: Schemas["CircuitDetail"]): string {
   const place = [circuit.locality, circuit.country].filter(Boolean).join(", ");
   const head = place ? `${circuit.name} in ${place}` : circuit.name;
-  const leaders = figures([
-    circuit.most_wins_drivers[0] ? `${circuit.most_wins_drivers[0].name} (${circuit.most_wins_drivers[0].wins})` : null,
-    circuit.most_wins_teams[0] ? `${circuit.most_wins_teams[0].name} (${circuit.most_wins_teams[0].wins})` : null,
-  ]);
+  const leaders = figures([leaderList(circuit.most_wins_drivers), leaderList(circuit.most_wins_teams)]);
   const most = leaders ? ` Most wins: ${leaders}.` : "";
   return `${head}: ${plural(circuit.gp_count, "Formula 1 Grand Prix", "Formula 1 Grands Prix")}.${most} Every winner and the lap record.`;
 }
@@ -80,11 +83,12 @@ export function seasonDescription(season: Schemas["SeasonDetail"]): string {
     const name = r.winner?.driver.name;
     if (name) wins.set(name, (wins.get(name) ?? 0) + 1);
   }
-  const top = [...wins.entries()].sort((a, b) => b[1] - a[1])[0];
+  const best = Math.max(0, ...wins.values());
+  const top = leaderList([...wins].filter(([, n]) => n === best).map(([name, n]) => ({ name, wins: n })));
   const first = rounds[0]?.name;
   const last = rounds[rounds.length - 1]?.name;
   const range = first && last && first !== last ? ` from the ${first} to the ${last}` : "";
-  const most = top ? ` Most wins: ${top[0]} (${top[1]}).` : "";
+  const most = top ? ` Most wins: ${top}.` : "";
   return `The ${season.year} Formula 1 season: ${plural(rounds.length, "round", "rounds")}${range}.${most} The winner of every round.`;
 }
 

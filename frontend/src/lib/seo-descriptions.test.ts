@@ -71,6 +71,20 @@ describe("circuitDescription", () => {
   });
 });
 
+it("circuitDescription names drivers tied on most wins", () => {
+  const circuit = {
+    name: "Hungaroring",
+    locality: "Budapest",
+    country: "Hungary",
+    gp_count: 40,
+    most_wins_drivers: [{ name: "Lewis Hamilton", wins: 8 }, { name: "Another Driver", wins: 8 }],
+    most_wins_teams: [],
+  } as unknown as Schemas["CircuitDetail"];
+  expect(circuitDescription(circuit)).toBe(
+    "Hungaroring in Budapest, Hungary: 40 Formula 1 Grands Prix. Most wins: Lewis Hamilton and Another Driver (8). Every winner and the lap record.",
+  );
+});
+
 describe("seasonDescription", () => {
   const round = (name: string, winner: string | null, is_cancelled = false) => ({
     name,
@@ -86,6 +100,14 @@ describe("seasonDescription", () => {
     expect(seasonDescription(season)).toBe(
       "The 1984 Formula 1 season: 3 rounds from the Brazilian Grand Prix to the Portuguese Grand Prix. Most wins: Alain Prost (2). The winner of every round.",
     );
+  });
+
+  it("names every driver tied on most wins", () => {
+    const season = {
+      year: 1989,
+      rounds: [round("Brazilian Grand Prix", "Nigel Mansell"), round("San Marino Grand Prix", "Ayrton Senna"), round("Monaco Grand Prix", "Ayrton Senna"), round("Mexican Grand Prix", "Nigel Mansell")],
+    } as unknown as Schemas["SeasonDetail"];
+    expect(seasonDescription(season)).toContain("Most wins: Nigel Mansell and Ayrton Senna (2).");
   });
 
   it("ignores cancelled rounds and works before any race has a winner", () => {
