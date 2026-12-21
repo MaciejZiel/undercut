@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ChampionshipSection, LastRaceSection, NextRaceSection } from "@/components/dashboard/sections";
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: "Undercut: F1 stats, race analysis and predictions" },
@@ -31,6 +33,21 @@ const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
 export default function DashboardPage() {
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Undercut",
+          url: `${siteUrl()}/`,
+          description: "Formula 1 stats since 1950, lap by lap race analysis and a prediction game. Unofficial fan site.",
+          applicationCategory: "SportsApplication",
+          operatingSystem: "Any (web browser)",
+          isAccessibleForFree: true,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+          sameAs: "https://github.com/MaciejZiel/undercut",
+          author: { "@type": "Person", name: "Maciej Zieliński", url: "https://maciejzielinski.dev/" },
+        }}
+      />
       <h1 className="sr-only">Undercut: next race weekend, latest podium and championship standings</h1>
       <Suspense fallback={<HeroSkeleton />}>
         <NextRaceSection />
