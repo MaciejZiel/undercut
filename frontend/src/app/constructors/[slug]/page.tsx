@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { constructorDescription } from "@/lib/seo-descriptions";
 import { pageMetadata } from "@/lib/seo";
 import { constructorHref } from "@/lib/routes";
 import { notFound } from "next/navigation";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/constructors/[slu
   if (!team) return { title: "Constructor not found" };
   return pageMetadata({
     title: team.name,
-    description: `${team.name}: wins, season by season results and drivers.`,
+    description: constructorDescription(team),
     path: constructorHref(slug),
   });
 }

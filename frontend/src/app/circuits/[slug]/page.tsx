@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { circuitDescription } from "@/lib/seo-descriptions";
 import { pageMetadata } from "@/lib/seo";
 import { circuitHref } from "@/lib/routes";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/circuits/[slug]">
   if (!circuit) return { title: "Circuit not found" };
   return pageMetadata({
     title: circuit.name,
-    description: `${circuit.name}${circuit.country ? `, ${circuit.country}` : ""}: every Grand Prix winner and the record holders.`,
+    description: circuitDescription(circuit),
     path: circuitHref(slug),
   });
 }
