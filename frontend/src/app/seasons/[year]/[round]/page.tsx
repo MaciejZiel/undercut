@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { roundDescription } from "@/lib/seo-descriptions";
 import { pageMetadata, absoluteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { notFound } from "next/navigation";
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!round) return { title: "Round not found" };
   return pageMetadata({
     title: `${round.year} ${round.name}`,
-    description: `${round.name} ${round.year} at ${round.circuit.name}: race, sprint and qualifying results.`,
+    description: roundDescription(round),
     path: roundHref(round.year, round.round),
   });
 }

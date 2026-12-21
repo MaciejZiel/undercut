@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { driverDescription } from "@/lib/seo-descriptions";
 import { pageMetadata, absoluteUrl } from "@/lib/seo";
 import { driverHref } from "@/lib/routes";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/drivers/[slug]">)
   const name = fullName(driver);
   return pageMetadata({
     title: name,
-    description: `${name}: career statistics, season by season results and latest races.`,
+    description: driverDescription(driver),
     path: driverHref(slug),
   });
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { seasonDescription } from "@/lib/seo-descriptions";
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: PageProps<"/seasons/[year]">)
   if (!season) return { title: "Season not found" };
   return pageMetadata({
     title: `${season.year} season`,
-    description: `The ${season.year} Formula 1 calendar with winners of every round.`,
+    description: seasonDescription(season),
     path: seasonHref(season.year),
   });
 }
