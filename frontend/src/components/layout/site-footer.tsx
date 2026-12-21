@@ -10,6 +10,7 @@ const LINKS: { href: string; label: string; external?: boolean }[] = [
   { href: "/privacy", label: "Privacy" },
   { href: REPO, label: "Source code", external: true },
   { href: `${REPO}/issues`, label: "Report a mistake", external: true },
+  { href: "https://maciejzielinski.dev/", label: "Made by Maciej Zieliński", external: true },
 ];
 
 const link = "underline decoration-transparent decoration-2 underline-offset-4 hover:text-accent hover:decoration-accent";
